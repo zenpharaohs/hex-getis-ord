@@ -17,17 +17,21 @@ struct Population {
 inline Population population(const double* values, std::size_t size) {
     if (!values || size < 2)
         throw std::invalid_argument("Gi* requires at least two sites");
-    long double mean = 0;
-    long double m2 = 0;
+    // Sum offsets from the first observation to retain small fluctuations
+    // around a large common baseline.
+    long double offsets = 0;
     for (std::size_t i = 0; i < size; ++i) {
         if (!std::isfinite(values[i]))
             throw std::invalid_argument("Gi* requires finite observations");
-        const long double delta = values[i] - mean;
-        mean += delta / (i + 1);
-        m2 += delta * (values[i] - mean);
+        offsets += (static_cast<long double>(values[i]) - values[0]) / size;
     }
-    return {size, static_cast<double>(mean),
-            static_cast<double>(std::sqrt(m2 / size))};
+    const double mean = static_cast<double>(values[0] + offsets);
+    long double squared = 0;
+    for (std::size_t i = 0; i < size; ++i) {
+        const long double delta = static_cast<long double>(values[i]) - mean;
+        squared += delta * delta;
+    }
+    return {size, mean, static_cast<double>(std::sqrt(squared / size))};
 }
 
 inline double z_score(const Population& p, std::size_t count, double centered_sum) {

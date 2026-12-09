@@ -4,13 +4,14 @@ A C++17 implementation of the analytic Getis–Ord Gi* z-score for binary, fixed
 
 Compute the population moments once with `hex_getis_ord::population`. For each site, a spatial backend supplies the number of observations within the closed planar radius and the sum of their centered values (subtract the returned global mean from each observation). Include the focal site once and count distinct observations at coincident coordinates. Pass the count and centered sum to `hex_getis_ord::z_score`. Constant observations and neighborhoods covering every site produce NaN because the variance is zero.
 
-The macOS prototype in `metal/` builds a packed Eisenstein-lattice index once and reuses it across radii. It currently contains its own bulk builder and traversal. A shared Hexcore library dependency and a CUDA port are planned. The C interface in `metal/gistar.h` accepts planar coordinates and observations directly. Python is used only for verification.
+The macOS backend uses Hexcore's packed radius index for bulk construction, Metal or CPU traversal, near-cutoff checks and scalar aggregation. Gi* owns global moments, centering and z-score normalization. Integer mode passes the original counts to Hexcore and centers the exact local sum afterward. The index is reusable across radii. Python is used only for verification.
 
 ## Build and check the Metal backend
 
 On a Mac with the Xcode command-line tools, run these commands from the repository root. The fixture uses compensated summation and the default device. Pass `--host` after the fixture path on the last line to exercise the native CPU verification backend.
 
 ```sh
+git submodule update --init
 mkdir -p build
 bash metal/build_native.sh "$PWD/build/libgistar.dylib"
 c++ -std=c++17 -Imetal tests/native_fixture.cpp -Lbuild -lgistar -Wl,-rpath,@loader_path -o build/native-fixture
