@@ -30,3 +30,41 @@ python tests/check_pysal.py /tmp/hex-getis-ord-reference
 The test compares counts and analytic z-scores for every site at three radii, including exact distance ties, duplicate coordinates and full coverage. It uses binary weights, self-inclusion and zero permutations.
 
 [Getis and Ord (1992)](https://doi.org/10.1111/j.1538-4632.1992.tb00261.x) · [MIT license](LICENSE)
+
+## CUDA on Linux or Windows
+
+The CUDA radius backend shares Hexcore's packed traversal and cutoff logic with
+Metal. It supports FP32, compensated FP32 and exact integer sums. Construction
+and near-cutoff correction remain on the CPU. `gi_context(0)` selects CUDA in a
+CMake build; the existing macOS build script continues to select Metal.
+
+```sh
+git submodule update --init --recursive
+cmake -S . -B build -DHEXCORE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=80 -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel 2
+ctest --test-dir build --output-on-failure
+python tests/check_analytic.py build/native-fixture
+python tests/check_csr.py "$PWD/build/libgistar_csr.so"
+```
+
+Use `80` for NVIDIA A100. A semicolon list such as `80;89` includes multiple
+native targets. Windows requires an MSVC developer shell; shared libraries use
+`.dll`. A host-only CMake build uses `-DHEXCORE_CUDA=OFF` and needs no CUDA toolkit.
+
+### Fixed arbitrary neighborhoods
+
+`include/gi_csr.h` and `libgistar_csr` supply a separate batched FP64 API for
+binary CSR neighborhoods. This covers rook adjacency, shared sewersheds and
+other non-Euclidean graphs without substituting a radius graph. The caller
+generates random fields; the GPU computes global moments, neighborhood scores,
+inclusive int64 tail counts and optional FP64 moments. Each reduction follows
+the scalar reference order; there are no atomic floating-point reductions or
+approximate random samplers. FMA contraction is disabled, with no fast math.
+The context caches the graph and resizes batch buffers as needed. It belongs to
+one host thread and the CUDA device current at creation.
+
+The CSR permutation convention extends near-zero denominators to zero, matching
+the research reference. The analytic radius API instead returns NaN for a
+constant population or full coverage. These intentionally distinct contracts
+are tested separately. CUDA work can be slower for small graphs/batches; measure
+end-to-end performance including field generation and transfers.

@@ -5,7 +5,8 @@ extern "C" {
 #endif
 typedef struct GiContext GiContext;
 typedef struct GiIndex GiIndex;
-// host_check=0 selects Metal; 1 selects the native CPU verification backend.
+// host_check=0 selects the GPU backend compiled into the library (Metal/CUDA);
+// 1 selects the native CPU verification backend.
 GiContext *gi_context(int host_check);
 void gi_close_context(GiContext *);
 const char *gi_error(void); // latest error on this thread

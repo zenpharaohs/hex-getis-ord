@@ -8,6 +8,10 @@
 #include <memory>
 #include <vector>
 
+#ifndef GI_RADIUS_BACKEND
+#define GI_RADIUS_BACKEND HX_RADIUS_METAL
+#endif
+
 namespace {
 thread_local char error_message[512];
 void record(const char* message) {
@@ -33,7 +37,7 @@ const char* gi_error() { return error_message; }
 GiContext* gi_context(int host) {
     try {
         auto ctx = std::make_unique<GiContext>();
-        ctx->handle = hx_radius_context(host ? HX_RADIUS_HOST : HX_RADIUS_METAL);
+        ctx->handle = hx_radius_context(host ? HX_RADIUS_HOST : GI_RADIUS_BACKEND);
         if (!ctx->handle) {
             record(hx_radius_error());
             return nullptr;
