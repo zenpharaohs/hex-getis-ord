@@ -4,6 +4,7 @@
 #include "gi_csr.h"
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <limits>
 #include <memory>
@@ -60,6 +61,10 @@ __global__ void global_moments(const double *x,int64_t samples,int64_t k,double 
     int64_t s=int64_t(blockIdx.x)*blockDim.x+threadIdx.x;
     if(s<samples) moments_of(x+s*k,k,means[s],sds[s]);
 }
+__global__ void validate_fields(const double *x,int64_t cells,int *invalid) {
+    int64_t j=int64_t(blockIdx.x)*blockDim.x+threadIdx.x;
+    if(j<cells && !isfinite(x[j])) atomicExch(invalid,1);
+}
 __global__ void scores(const double *x,const int64_t *ptr,const int64_t *ix,
     int64_t samples,int64_t k,int64_t rows,const double *means,const double *sds,double *z) {
     int64_t t=int64_t(blockIdx.x)*blockDim.x+threadIdx.x;
@@ -87,10 +92,17 @@ static unsigned blocks(int64_t n) {
 struct GiCsr {
     int64_t k,m;
     std::vector<int64_t> ptr,ix;
+    bool profiling=false,profile_valid=false;
+    double profile[6]{};
 #ifndef GI_CSR_HOST_ONLY
     int device=0;
-    Device dptr,dix,x,means,sds,z,observed,ge,le,sum,sq;
-    ~GiCsr() { cudaSetDevice(device); }
+    Device dptr,dix,x,means,sds,z,observed,ge,le,sum,sq,invalid;
+    cudaEvent_t start=nullptr,stop=nullptr;
+    ~GiCsr() {
+        cudaSetDevice(device);
+        if(start) cudaEventDestroy(start);
+        if(stop) cudaEventDestroy(stop);
+    }
 #endif
 };
 extern "C" int gi_csr_abi() { return 1; }
@@ -124,6 +136,24 @@ extern "C" const char *gi_csr_runtime_info() {
 #endif
 }
 extern "C" void gi_csr_free(GiCsr *c) { delete c; }
+extern "C" int gi_csr_set_profiling(GiCsr *c,int enabled) {
+    try {
+        require(c,"Missing CSR context");
+#ifndef GI_CSR_HOST_ONLY
+        check(cudaSetDevice(c->device));
+        if(enabled && !c->start) check(cudaEventCreate(&c->start));
+        if(enabled && !c->stop) check(cudaEventCreate(&c->stop));
+#endif
+        c->profiling=enabled!=0; c->profile_valid=false;
+        return 1;
+    } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return 0; }
+}
+extern "C" int gi_csr_last_profile(GiCsr *c,double *seconds6) {
+    if(!c || !seconds6 || !c->profile_valid) {
+        std::snprintf(message,sizeof message,"No successful profiled accumulation"); return 0;
+    }
+    std::copy(c->profile,c->profile+6,seconds6); return 1;
+}
 extern "C" GiCsr *gi_csr_create(int64_t k,int64_t m,const int64_t *ptr,const int64_t *ix) {
     try {
         require(k>=2 && m>=1 && ptr && ix,"Missing CSR arrays or invalid dimensions");
@@ -147,13 +177,27 @@ extern "C" int gi_csr_accumulate(GiCsr *c,int64_t samples,const double *x,const 
     int64_t *ge,int64_t *le,double *sum,double *sq,int moments) {
     try {
         require(c && x && observed && ge && le && sum && sq && samples>0,"Invalid accumulation arguments");
+        c->profile_valid=false;
+        using Clock=std::chrono::steady_clock;
+        auto begin=c->profiling ? Clock::now() : Clock::time_point{};
+        auto stamp=begin;
+        auto mark=[&](int slot) {
+            if(c->profiling) {
+                auto now=Clock::now();
+                c->profile[slot]=std::chrono::duration<double>(now-stamp).count(); stamp=now;
+            }
+        };
         size_t cells=product(samples,c->k),zs=product(samples,c->m);
+#ifdef GI_CSR_HOST_ONLY
         for(size_t j=0;j<cells;++j) require(std::isfinite(x[j]),"Nonfinite field");
+#endif
         for(int64_t i=0;i<c->m;++i) {
             require(std::isfinite(observed[i]) && std::isfinite(sum[i]) && std::isfinite(sq[i]),"Nonfinite threshold or moments");
             require(ge[i]>=0 && le[i]>=0 && ge[i]<=INT64_MAX-samples && le[i]<=INT64_MAX-samples,"Tail count overflow");
         }
+        mark(0);
 #ifdef GI_CSR_HOST_ONLY
+        c->profile[1]=c->profile[2]=c->profile[4]=0;
         for(int64_t s=0;s<samples;++s) {
             double mean,sd; moments_of(x+s*c->k,c->k,mean,sd);
             for(int64_t i=0;i<c->m;++i) {
@@ -162,6 +206,7 @@ extern "C" int gi_csr_accumulate(GiCsr *c,int64_t samples,const double *x,const 
                 if(moments) { sum[i]+=z; sq[i]+=z*z; }
             }
         }
+        mark(3);
 #else
         check(cudaSetDevice(c->device));
         c->x.put(x,cells); c->observed.put(observed,size_t(c->m));
@@ -169,6 +214,12 @@ extern "C" int gi_csr_accumulate(GiCsr *c,int64_t samples,const double *x,const 
         c->sum.put(sum,size_t(c->m)); c->sq.put(sq,size_t(c->m));
         c->means.reserve(size_t(samples)*sizeof(double)); c->sds.reserve(size_t(samples)*sizeof(double));
         c->z.reserve(zs*sizeof(double));
+        c->invalid.reserve(sizeof(int));
+        check(cudaMemset(c->invalid.p,0,sizeof(int)));
+        mark(1);
+        if(c->profiling) check(cudaEventRecord(c->start));
+        validate_fields<<<blocks(int64_t(cells)),128>>>(c->x.as<double>(),int64_t(cells),c->invalid.as<int>());
+        check(cudaGetLastError());
         global_moments<<<blocks(samples),128>>>(c->x.as<double>(),samples,c->k,c->means.as<double>(),c->sds.as<double>());
         check(cudaGetLastError());
         scores<<<blocks(int64_t(zs)),128>>>(c->x.as<double>(),c->dptr.as<int64_t>(),c->dix.as<int64_t>(),
@@ -176,10 +227,26 @@ extern "C" int gi_csr_accumulate(GiCsr *c,int64_t samples,const double *x,const 
         check(cudaGetLastError());
         accumulate<<<blocks(c->m),128>>>(c->z.as<double>(),c->observed.as<double>(),samples,c->m,
             c->ge.as<int64_t>(),c->le.as<int64_t>(),c->sum.as<double>(),c->sq.as<double>(),moments);
-        check(cudaGetLastError()); check(cudaDeviceSynchronize());
+        check(cudaGetLastError());
+        if(c->profiling) check(cudaEventRecord(c->stop));
+        check(cudaDeviceSynchronize());
+        mark(3);
+        if(c->profiling) {
+            float milliseconds=0;
+            check(cudaEventElapsedTime(&milliseconds,c->start,c->stop));
+            c->profile[2]=milliseconds/1000.;
+        }
+        int invalid=0;
+        c->invalid.get(&invalid,1);
+        require(!invalid,"Nonfinite field");
         c->ge.get(ge,size_t(c->m)); c->le.get(le,size_t(c->m));
         c->sum.get(sum,size_t(c->m)); c->sq.get(sq,size_t(c->m));
+        mark(4);
 #endif
+        if(c->profiling) {
+            c->profile[5]=std::chrono::duration<double>(Clock::now()-begin).count();
+            c->profile_valid=true;
+        }
         return 1;
     } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return 0; }
 }

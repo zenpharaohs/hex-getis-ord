@@ -21,6 +21,12 @@ GI_CSR_API const char *gi_csr_runtime_info(void);
 GI_CSR_API GiCsr *gi_csr_create(int64_t sites, int64_t rows,
     const int64_t *indptr, const int64_t *indices);
 GI_CSR_API void gi_csr_free(GiCsr *);
+// Optional benchmark instrumentation; disabled by default. Last successful
+// accumulation: validation, input upload/allocation, GPU elapsed (CUDA events),
+// launch/sync wall, output download, total native wall seconds. Host-only builds
+// report zero GPU elapsed and put host scoring in launch/sync wall.
+GI_CSR_API int gi_csr_set_profiling(GiCsr *, int enabled);
+GI_CSR_API int gi_csr_last_profile(GiCsr *, double *seconds6);
 // Row-major FP64 fields [samples,sites]. Add inclusive tail counts to int64
 // arrays and, if moments != 0, add sum(z),sum(z*z) to FP64 arrays, all [rows].
 // Undefined/near-zero denominators produce zero (permutation scoring contract).

@@ -73,3 +73,10 @@ the research reference. The analytic radius API instead returns NaN for a
 constant population or full coverage. These intentionally distinct contracts
 are tested separately. CUDA work can be slower for small graphs/batches; measure
 end-to-end performance including field generation and transfers.
+
+Optional `gi_csr_set_profiling`/`gi_csr_last_profile` instrumentation reports
+validation, input upload/allocation, CUDA-event elapsed device span, launch/sync
+wall time, output download and total native wall time for the last successful
+call. It is disabled by default. Device elapsed overlaps launch/sync wall; these
+are alternative views, not additive stages. Use uninstrumented warmed calls for
+primary throughput and separate profiled probes to diagnose bottlenecks.
