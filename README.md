@@ -50,6 +50,11 @@ python tests/check_csr.py "$PWD/build/libgistar_csr.so"
 Use `80` for NVIDIA A100. A semicolon list such as `80;89` includes multiple
 native targets. Windows requires an MSVC developer shell; shared libraries use
 `.dll`. A host-only CMake build uses `-DHEXCORE_CUDA=OFF` and needs no CUDA toolkit.
+`-DGI_BUILD_RADIUS=OFF` builds only the independent CSR library and header-only
+reference, without fetching Hexcore. CI tests each repository's own code this
+way because GitHub's default repository token cannot read a private submodule
+in another repository. Integrated CPU/GPU checks use a recursive authenticated
+clone, as in the Clinwulf acceptance script.
 
 ### Fixed arbitrary neighborhoods
 
