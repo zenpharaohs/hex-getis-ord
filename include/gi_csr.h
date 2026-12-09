@@ -34,13 +34,16 @@ GI_CSR_API int gi_csr_last_profile(GiCsr *, double *seconds6);
 GI_CSR_API int gi_csr_accumulate(GiCsr *, int64_t samples, const double *fields,
     const double *observed, int64_t *ge, int64_t *le,
     double *sum, double *sq, int moments);
-// GPU null generator v1. Counts are year-major [years,sites]. Each year has
+// GPU null generator v2 (Floyd count slots). Counts are year-major [years,sites]. Each year has
 // population <= INT32_MAX; total population <= 2^53; each site's denominator
 // must be positive. rates[sites] is the observed classic-null rate vector.
 GI_CSR_API const char *gi_csr_null_rng_version(void);
 GI_CSR_API int gi_csr_null_model(GiCsr *, int64_t years, const int64_t *counts,
     const int64_t *year_resistant, const double *rates);
 GI_CSR_API int gi_csr_null_threads(GiCsr *, int threads); // 64,128,256
+// Peak selected-slot hash capacity per permutation, reused across years.
+// Zero for all-zero/full draws; -1 when no null model is configured.
+GI_CSR_API int64_t gi_csr_null_scratch_slots(GiCsr *);
 // Debug/validation export. method 0=classic, 1=count/year. The optional raw
 // year_counts[samples,years,sites] is permitted only for method 1.
 // Streams use Philox(seed,subsequence=2*absolute_permutation+method,offset=0).

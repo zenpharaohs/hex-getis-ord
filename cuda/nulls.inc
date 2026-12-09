@@ -1,7 +1,7 @@
 // Included after the shared CSR types/kernels. No approximate distribution
-// samplers: integer rejection + Fisher-Yates generate the two conditional nulls.
+// samplers: integer rejection + Fisher-Yates (classic) / Floyd (count slots).
 extern "C" const char *gi_csr_null_rng_version() {
-    return "philox4x32-10-partial-fisher-yates-v1";
+    return "philox4x32-10-floyd-slots-v2";
 }
 #ifndef GI_CSR_HOST_ONLY
 // Lemire multiply-high rejection. Discard the incomplete residue interval;
@@ -26,9 +26,19 @@ __global__ void generate_classic(double *out,const double *rates,int64_t k,
         double t=v[i]; v[i]=v[j]; v[j]=t;
     }
 }
-__global__ void generate_count(double *out,int32_t *pool,const int64_t *counts,
-    const int32_t *populations,const int32_t *resistant,const int64_t *offsets,
-    const int32_t *labels,const double *denominators,int64_t years,int64_t k,
+__device__ static uint32_t slot_hash(uint32_t x) {
+    x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; return x^(x>>16);
+}
+__device__ static uint32_t slot_position(int32_t *set,int64_t stride,int64_t sample,
+                                        uint32_t mask,int32_t value) {
+    uint32_t pos=slot_hash(uint32_t(value))&mask;
+    while(set[int64_t(pos)*stride+sample]!=-1 && set[int64_t(pos)*stride+sample]!=value)
+        pos=(pos+1)&mask;
+    return pos;
+}
+__global__ void generate_count(double *out,int32_t *selected,const int64_t *counts,
+    const int32_t *populations,const int32_t *resistant,const int32_t *cumulative,
+    const double *denominators,int64_t years,int64_t k,
     int64_t samples,uint64_t seed,uint64_t first,int64_t *raw) {
     int64_t s=int64_t(blockIdx.x)*blockDim.x+threadIdx.x;
     if(s>=samples) return;
@@ -46,17 +56,27 @@ __global__ void generate_count(double *out,int32_t *pool,const int64_t *counts,
             if(raw) raw[(s*years+y)*k+i]=base;
         }
         if(!draws) continue;
-        // Slot-major scratch coalesces initialization and the common last-slot
-        // reads across draw threads. Each thread owns its column exclusively.
-        for(int32_t j=0;j<n;++j) pool[int64_t(j)*samples+s]=labels[offsets[y]+j];
+        uint32_t capacity=1;
+        while(capacity<2*uint32_t(draws)) capacity<<=1;
+        // Floyd's exact uniform subset: keep selected slot IDs, not a copy of
+        // all N population labels. Open-addressing load is <=1/2. Each thread
+        // owns its column; no atomics or cross-permutation communication.
+        for(uint32_t j=0;j<capacity;++j) selected[int64_t(j)*samples+s]=-1;
         int delta=complement ? -1 : 1;
-        for(int32_t j=0;j<draws;++j) {
-            uint32_t left=uint32_t(n-j);
-            uint32_t chosen=uniform_below(rng,left);
-            int32_t area=pool[int64_t(chosen)*samples+s];
-            pool[int64_t(chosen)*samples+s]=pool[int64_t(left-1)*samples+s];
-            v[area]+=delta;
-            if(raw) raw[(s*years+y)*k+area]+=delta;
+        for(int32_t j=n-draws;j<n;++j) {
+            int32_t chosen=int32_t(uniform_below(rng,uint32_t(j)+1));
+            uint32_t pos=slot_position(selected,samples,s,capacity-1,chosen);
+            if(selected[int64_t(pos)*samples+s]==chosen) {
+                chosen=j; // j is greater than every previously inserted slot.
+                pos=slot_position(selected,samples,s,capacity-1,chosen);
+            }
+            selected[int64_t(pos)*samples+s]=chosen;
+            // upper_bound over cumulative capacities handles zero-area cells.
+            int64_t lo=0,hi=k;
+            while(lo<hi) { int64_t mid=lo+(hi-lo)/2;
+                if(cumulative[y*k+mid]<=chosen) lo=mid+1; else hi=mid; }
+            v[lo]+=delta;
+            if(raw) raw[(s*years+y)*k+lo]+=delta;
         }
     }
     for(int64_t i=0;i<k;++i) v[i]/=denominators[i];
@@ -74,7 +94,7 @@ static void null_reserve(GiCsr *c,int64_t samples) {
     c->x.reserve(product(samples,c->k)*sizeof(double));
     c->means.reserve(size_t(samples)*sizeof(double)); c->sds.reserve(size_t(samples)*sizeof(double));
     c->z.reserve(product(samples,c->m)*sizeof(double));
-    if(n.max_population) n.pool.reserve(product(samples,n.max_population)*sizeof(int32_t));
+    if(n.scratch_slots) n.pool.reserve(product(samples,n.scratch_slots*int64_t(sizeof(int32_t))));
 }
 static void null_generate(GiCsr *c,uint64_t seed,uint64_t first,int64_t samples,int method,int64_t *raw=nullptr) {
     auto &n=*c->nulls;
@@ -83,7 +103,7 @@ static void null_generate(GiCsr *c,uint64_t seed,uint64_t first,int64_t samples,
         generate_classic<<<grid,n.threads>>>(c->x.as<double>(),n.rates.as<double>(),c->k,samples,seed,first);
     else
         generate_count<<<grid,n.threads>>>(c->x.as<double>(),n.pool.as<int32_t>(),n.counts.as<int64_t>(),
-            n.populations.as<int32_t>(),n.resistant.as<int32_t>(),n.offsets.as<int64_t>(),n.labels.as<int32_t>(),
+            n.populations.as<int32_t>(),n.resistant.as<int32_t>(),n.cumulative.as<int32_t>(),
             n.denominators.as<double>(),n.years,c->k,samples,seed,first,raw);
     check(cudaGetLastError());
 }
@@ -119,8 +139,8 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
             "Invalid null model arguments");
         product(years,c->k);
         auto model=std::make_unique<NullModel>(); model->years=years;
-        std::vector<int32_t> populations(years),resistant(years),labels;
-        std::vector<int64_t> offsets(years),denominator(c->k);
+        std::vector<int32_t> populations(years),resistant(years),cumulative(size_t(years*c->k));
+        std::vector<int64_t> denominator(c->k);
         int64_t total=0;
         for(int64_t y=0;y<years;++y) {
             int64_t population=0;
@@ -128,12 +148,17 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
                 int64_t value=counts[y*c->k+i];
                 require(value>=0 && value<=INT32_MAX-population,"Year population exceeds int32 or negative count");
                 population+=value; denominator[i]+=value;
+                cumulative[size_t(y*c->k+i)]=int32_t(population);
             }
             require(total<=(int64_t(1)<<53)-population,"Total population exceeds exact FP64 integer range");
             require(year_resistant[y]>=0 && year_resistant[y]<=population,"Resistance total outside population");
-            offsets[y]=total; total+=population;
+            total+=population;
             populations[y]=int32_t(population); resistant[y]=int32_t(year_resistant[y]);
             model->max_population=std::max(model->max_population,population);
+            int64_t draws=std::min(year_resistant[y],population-year_resistant[y]);
+            int64_t capacity=draws ? 1 : 0;
+            while(capacity<2*draws) capacity*=2;
+            model->scratch_slots=std::max(model->scratch_slots,capacity);
         }
         std::vector<double> denominators(c->k);
         for(int64_t i=0;i<c->k;++i) {
@@ -141,20 +166,20 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
                 "Need positive site denominators and finite rates in [0,1]");
             denominators[i]=double(denominator[i]);
         }
-        labels.reserve(size_t(total));
-        for(int64_t y=0;y<years;++y) for(int64_t i=0;i<c->k;++i)
-            labels.insert(labels.end(),size_t(counts[y*c->k+i]),int32_t(i));
         check(cudaSetDevice(c->device));
         model->counts.put(counts,size_t(years*c->k));
         model->populations.put(populations.data(),populations.size());
         model->resistant.put(resistant.data(),resistant.size());
-        model->offsets.put(offsets.data(),offsets.size());
-        model->labels.put(labels.data(),labels.size());
+        model->cumulative.put(cumulative.data(),cumulative.size());
         model->denominators.put(denominators.data(),denominators.size()); model->rates.put(rates,size_t(c->k));
         c->nulls=std::move(model); c->profile_valid=false;
 #endif
         return 1;
     } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return 0; }
+}
+
+extern "C" int64_t gi_csr_null_scratch_slots(GiCsr *c) {
+    return c && c->nulls ? c->nulls->scratch_slots : -1;
 }
 extern "C" int gi_csr_null_threads(GiCsr *c,int threads) {
     try {

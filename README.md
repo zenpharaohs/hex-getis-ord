@@ -7,9 +7,22 @@ timings. Unprofiled simulations invalidate the profile. The existing timings[5]
 ABI remains unchanged. Instrumentation does not change random streams or outputs;
 tests/check_null_profile.py checks bitwise profile-on/off equality and timer sums.
 Run an uninstrumented throughput measurement separately because profiling
-synchronizes each method. Count-generation time includes both population-pool
-initialization and the partial Fisher-Yates loop; splitting those internals needs
+synchronizes each method. Count-generation time includes scratch initialization,
+slot sampling and area mapping; splitting those internals needs
 a kernel profiler, not a timing inference from this combined span.
+
+The v2 count generator replaces the population pool with a Floyd selected-slot
+hash set. For j=N-d,...,N-1, draw t uniformly from [0,j]; insert t if new, or j
+otherwise. Inductively this yields a uniform d-subset. Mapping the slots through
+cumulative area capacities therefore has the exact multivariate hypergeometric
+law. Use d=min(R,N-R) and complement when R>N/2. Hash capacity is a power of two
+at least 2d, reused across years, and can exceed N for dense draws. The source
+needs O(years*sites) cumulative capacities, not a population-length label vector.
+`gi_csr_null_scratch_slots` reports the actual peak capacity per permutation.
+
+RNG version `philox4x32-10-floyd-slots-v2` distinguishes the changed count-field
+stream from v1; batch/launch/absolute-index replay remains deterministic. The
+classic generator is unchanged. Never resume v1 simulation state with v2 code.
 
 A C++17 implementation of the analytic Getis–Ord Gi* z-score for binary, fixed-radius spatial weights. The scoring layer is header-only and has no runtime dependencies.
 
@@ -106,8 +119,8 @@ nulls entirely on the GPU, downloading only compact counters and moments:
 
 The integer range sampler uses multiply-high rejection, not biased modulo or
 floating-point uniforms. There is no Gaussian/binomial approximation to the
-hypergeometric. Slots in the remaining population are removed with partial
-Fisher–Yates; repeated area labels still represent distinct observations.
+hypergeometric. Floyd's algorithm selects a uniform subset of distinct population
+slots, which are mapped to area labels through cumulative capacities.
 
 Streams use cuRAND Philox4x32-10 with the master seed and subsequence
 `2*absolute_permutation + null_id`. Absolute indices must be below `2^63`.
@@ -118,10 +131,11 @@ header version/build and CUDA runtime are exposed for provenance. See
 
 The population of one year must fit int32, the complete population must not
 exceed `2^53`, and each site needs a positive total denominator. Scratch is
-`4 * batch * max_year_population` bytes, in addition to fields and score arrays.
+`4 * batch * max_year_hash_capacity` bytes, in addition to fields and score arrays.
+The capacity is the next power of two >=2*min(R,N-R), or zero for zero draws.
 It is reused across years and batches. Allocation failure is an error, with no
-approximate fallback. This first exact implementation expands population labels
-once and samples explicit slots; it is not a claim of optimal GPU sampling.
+approximate fallback. Hash overhead means scratch need not be smaller for dense
+draws; reduced memory is not a claim of faster execution for every workload.
 
 `gi_csr_null_fields` is a diagnostic export, optionally including raw integer
 counts for every year. `gi_csr_null_simulate` keeps fields and accumulators
