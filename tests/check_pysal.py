@@ -8,7 +8,7 @@ from libpysal.weights import W
 
 x = np.array([0., 1., 1., 2., 5.])
 values = np.array([2., 3., 7., 4., 9.])
-output = subprocess.check_output([sys.argv[1]], text=True)
+output = subprocess.check_output(sys.argv[1:], text=True)
 rows = np.array([line.split() for line in output.splitlines()], dtype=float)
 assert rows.shape == (15, 4)
 for radius in (0., 1., 5.):
