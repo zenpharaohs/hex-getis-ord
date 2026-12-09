@@ -55,6 +55,10 @@ GI_CSR_API int gi_csr_null_fields(GiCsr *, uint64_t seed, uint64_t first,
 GI_CSR_API int gi_csr_null_simulate(GiCsr *, uint64_t seed, uint64_t first,
     int64_t samples, int64_t batch, const double *observed, int64_t *ge,
     int64_t *le, double *sum, double *sq, double *timings);
+// Last successful instrumented null simulation, CUDA-event seconds:
+// classic generation, count generation, classic scoring, count scoring.
+// Returns 0 when unavailable; existing timings[5] ABI is unchanged.
+GI_CSR_API int gi_csr_null_last_profile(GiCsr *, double *seconds4);
 #ifdef __cplusplus
 }
 #endif

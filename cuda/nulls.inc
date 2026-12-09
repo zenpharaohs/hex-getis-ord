@@ -159,7 +159,7 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
 extern "C" int gi_csr_null_threads(GiCsr *c,int threads) {
     try {
         require(c && c->nulls && (threads==64 || threads==128 || threads==256),"Need null model and 64/128/256 threads");
-        c->nulls->threads=threads; return 1;
+        c->nulls->threads=threads; c->nulls->profile_valid=false; return 1;
     } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return 0; }
 }
 extern "C" int gi_csr_null_fields(GiCsr *c,uint64_t seed,uint64_t first,int64_t samples,
@@ -169,6 +169,7 @@ extern "C" int gi_csr_null_fields(GiCsr *c,uint64_t seed,uint64_t first,int64_t 
         throw std::runtime_error("Null generation requires a CUDA build");
 #else
         null_range(c,first,samples);
+        c->nulls->profile_valid=false;
         require(fields && (method==0 || method==1) && !(method==0 && year_counts),"Invalid field export arguments");
         null_reserve(c,samples);
         int64_t *raw=nullptr;
@@ -188,6 +189,7 @@ extern "C" int gi_csr_null_fields(GiCsr *c,uint64_t seed,uint64_t first,int64_t 
 extern "C" int gi_csr_null_simulate(GiCsr *c,uint64_t seed,uint64_t first,int64_t samples,int64_t batch,
     const double *observed,int64_t *ge,int64_t *le,double *sum,double *sq,double *timings) {
     try {
+        if(c && c->nulls) c->nulls->profile_valid=false;
 #ifdef GI_CSR_HOST_ONLY
         throw std::runtime_error("Null generation requires a CUDA build");
 #else
@@ -204,6 +206,7 @@ extern "C" int gi_csr_null_simulate(GiCsr *c,uint64_t seed,uint64_t first,int64_
         using Clock=std::chrono::steady_clock;
         auto start=Clock::now();
         auto &n=*c->nulls;
+        std::fill(n.profile,n.profile+4,0.);
         null_reserve(c,batch);
         c->observed.put(observed,size_t(c->m)); n.ge.put(ge,size_t(2*c->m)); n.le.put(le,size_t(2*c->m));
         c->sum.put(sum,size_t(c->m)); c->sq.put(sq,size_t(c->m));
@@ -221,8 +224,10 @@ extern "C" int gi_csr_null_simulate(GiCsr *c,uint64_t seed,uint64_t first,int64_
                 if(timings) {
                     check(cudaEventRecord(events.stop)); check(cudaEventSynchronize(events.stop));
                     float milliseconds=0;
-                    check(cudaEventElapsedTime(&milliseconds,events.start,events.middle)); generation+=milliseconds/1000.;
-                    check(cudaEventElapsedTime(&milliseconds,events.middle,events.stop)); scoring+=milliseconds/1000.;
+                    check(cudaEventElapsedTime(&milliseconds,events.start,events.middle));
+                    generation+=milliseconds/1000.; n.profile[method]+=milliseconds/1000.;
+                    check(cudaEventElapsedTime(&milliseconds,events.middle,events.stop));
+                    scoring+=milliseconds/1000.; n.profile[2+method]+=milliseconds/1000.;
                 }
             }
             done+=count;
@@ -234,9 +239,17 @@ extern "C" int gi_csr_null_simulate(GiCsr *c,uint64_t seed,uint64_t first,int64_
         if(timings) {
             timings[0]=std::chrono::duration<double>(uploaded-start).count(); timings[1]=generation; timings[2]=scoring;
             timings[3]=std::chrono::duration<double>(end-completed).count(); timings[4]=std::chrono::duration<double>(end-start).count();
+            n.profile_valid=true;
         }
         c->profile_valid=false;
 #endif
         return 1;
     } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return 0; }
+}
+
+extern "C" int gi_csr_null_last_profile(GiCsr *c,double *seconds4) {
+    if(!c || !c->nulls || !seconds4 || !c->nulls->profile_valid) {
+        std::snprintf(message,sizeof message,"No successful profiled null simulation"); return 0;
+    }
+    std::copy(c->nulls->profile,c->nulls->profile+4,seconds4); return 1;
 }

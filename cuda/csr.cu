@@ -93,6 +93,8 @@ static unsigned blocks(int64_t n) {
 struct NullModel {
     int64_t years=0,max_population=0;
     int threads=128;
+    bool profile_valid=false;
+    double profile[4]{}; // classic generation, count generation, classic score, count score
 #ifndef GI_CSR_HOST_ONLY
     Device counts,populations,resistant,offsets,labels,denominators,rates;
     Device pool,year_counts,ge,le;

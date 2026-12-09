@@ -1,5 +1,16 @@
 # hex-getis-ord
 
+The optional CUDA null profiler exposes `gi_csr_null_last_profile(ctx, seconds4)`:
+classic generation, count generation, classic scoring, and count scoring, in
+CUDA-event seconds. Call after a successful `gi_csr_null_simulate` with non-null
+timings. Unprofiled simulations invalidate the profile. The existing timings[5]
+ABI remains unchanged. Instrumentation does not change random streams or outputs;
+tests/check_null_profile.py checks bitwise profile-on/off equality and timer sums.
+Run an uninstrumented throughput measurement separately because profiling
+synchronizes each method. Count-generation time includes both population-pool
+initialization and the partial Fisher-Yates loop; splitting those internals needs
+a kernel profiler, not a timing inference from this combined span.
+
 A C++17 implementation of the analytic Getis–Ord Gi* z-score for binary, fixed-radius spatial weights. The scoring layer is header-only and has no runtime dependencies.
 
 Compute the population moments once with `hex_getis_ord::population`. For each site, a spatial backend supplies the number of observations within the closed planar radius and the sum of their centered values (subtract the returned global mean from each observation). Include the focal site once and count distinct observations at coincident coordinates. Pass the count and centered sum to `hex_getis_ord::z_score`. Constant observations and neighborhoods covering every site produce NaN because the variance is zero.

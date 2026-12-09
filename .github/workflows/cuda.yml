@@ -14,6 +14,7 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
       - run: python tests/check_analytic.py build/reference-fixture
       - run: python tests/check_csr.py "$PWD/build/libgistar_csr.so"
+      - run: python tests/check_null_profile.py "$PWD/build/libgistar_csr.so"
   cuda-12-8-compile:
     runs-on: ubuntu-latest
     container: nvidia/cuda:12.8.1-devel-ubuntu22.04
