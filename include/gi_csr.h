@@ -34,6 +34,27 @@ GI_CSR_API int gi_csr_last_profile(GiCsr *, double *seconds6);
 GI_CSR_API int gi_csr_accumulate(GiCsr *, int64_t samples, const double *fields,
     const double *observed, int64_t *ge, int64_t *le,
     double *sum, double *sq, int moments);
+// GPU null generator v1. Counts are year-major [years,sites]. Each year has
+// population <= INT32_MAX; total population <= 2^53; each site's denominator
+// must be positive. rates[sites] is the observed classic-null rate vector.
+GI_CSR_API const char *gi_csr_null_rng_version(void);
+GI_CSR_API int gi_csr_null_model(GiCsr *, int64_t years, const int64_t *counts,
+    const int64_t *year_resistant, const double *rates);
+GI_CSR_API int gi_csr_null_threads(GiCsr *, int threads); // 64,128,256
+// Debug/validation export. method 0=classic, 1=count/year. The optional raw
+// year_counts[samples,years,sites] is permitted only for method 1.
+// Streams use Philox(seed,subsequence=2*absolute_permutation+method,offset=0).
+// first+samples <= 2^63. Changing batch size/launch geometry preserves fields.
+GI_CSR_API int gi_csr_null_fields(GiCsr *, uint64_t seed, uint64_t first,
+    int64_t samples, int method, double *fields, int64_t *year_counts);
+// Resident generate+score path. ge/le[2,rows] and sum/sq[rows] are updated.
+// No generated fields leave the GPU. Batch size bounds scratch storage only.
+// Optional timings[5]: input/setup wall, generation device span, scoring device
+// span, output wall, total wall. Instrumentation synchronizes each method;
+// leave NULL for normal throughput and run a separate diagnostic probe.
+GI_CSR_API int gi_csr_null_simulate(GiCsr *, uint64_t seed, uint64_t first,
+    int64_t samples, int64_t batch, const double *observed, int64_t *ge,
+    int64_t *le, double *sum, double *sq, double *timings);
 #ifdef __cplusplus
 }
 #endif

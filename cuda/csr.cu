@@ -1,4 +1,4 @@
-// FP64 fixed-neighborhood Gi* scoring. RNG and graph construction are external.
+// FP64 fixed-neighborhood Gi* scoring, with optional resident GPU null generation.
 // Sequential per-field sums and per-row moment accumulation match the C oracle;
 // parallelize fields and (field,row) scores without nondeterministic atomics.
 #include "gi_csr.h"
@@ -12,6 +12,7 @@
 #include <vector>
 #ifndef GI_CSR_HOST_ONLY
 #include <cuda_runtime.h>
+#include <curand_kernel.h>
 #define GI_HD __host__ __device__
 #else
 #define GI_HD
@@ -89,11 +90,20 @@ static unsigned blocks(int64_t n) {
     return unsigned((n+127)/128);
 }
 #endif
+struct NullModel {
+    int64_t years=0,max_population=0;
+    int threads=128;
+#ifndef GI_CSR_HOST_ONLY
+    Device counts,populations,resistant,offsets,labels,denominators,rates;
+    Device pool,year_counts,ge,le;
+#endif
+};
 struct GiCsr {
     int64_t k,m;
     std::vector<int64_t> ptr,ix;
     bool profiling=false,profile_valid=false;
     double profile[6]{};
+    std::unique_ptr<NullModel> nulls;
 #ifndef GI_CSR_HOST_ONLY
     int device=0;
     Device dptr,dix,x,means,sds,z,observed,ge,le,sum,sq,invalid;
@@ -129,8 +139,10 @@ extern "C" const char *gi_csr_runtime_info() {
         for(int j=0;j<16;++j) std::snprintf(uuid+2*j,3,"%02x",static_cast<unsigned char>(prop.uuid.bytes[j]));
         std::snprintf(info,sizeof info,
             "{\"backend\":\"cuda-fp64\",\"device\":%d,\"compute_major\":%d,\"compute_minor\":%d,"
-            "\"driver\":%d,\"runtime\":%d,\"compiler_major\":%d,\"compiler_minor\":%d,\"uuid\":\"%s\"}",
-            device,prop.major,prop.minor,driver,runtime,__CUDACC_VER_MAJOR__,__CUDACC_VER_MINOR__,uuid);
+            "\"driver\":%d,\"runtime\":%d,\"compiler_major\":%d,\"compiler_minor\":%d,"
+            "\"curand_header_version\":%d,\"curand_header_build\":%d,\"uuid\":\"%s\"}",
+            device,prop.major,prop.minor,driver,runtime,__CUDACC_VER_MAJOR__,__CUDACC_VER_MINOR__,
+            CURAND_VERSION,CURAND_VER_BUILD,uuid);
         return info;
     } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return nullptr; }
 #endif
@@ -250,3 +262,5 @@ extern "C" int gi_csr_accumulate(GiCsr *c,int64_t samples,const double *x,const 
         return 1;
     } catch(const std::exception &e) { std::snprintf(message,sizeof message,"%s",e.what()); return 0; }
 }
+
+#include "nulls.inc"

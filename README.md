@@ -80,3 +80,40 @@ wall time, output download and total native wall time for the last successful
 call. It is disabled by default. Device elapsed overlaps launch/sync wall; these
 are alternative views, not additive stages. Use uninstrumented warmed calls for
 primary throughput and separate profiled probes to diagnose bottlenecks.
+
+### Resident null generation
+
+The optional `gi_csr_null_*` API configures year-major tested counts, resistant
+totals per year and the observed rate vector. It generates and scores both
+nulls entirely on the GPU, downloading only compact counters and moments:
+
+* Classic: unbiased integer Fisher–Yates shuffles of the whole rate vector.
+* Count/year: uniform sampling without replacement from each year's population
+  of area labels. This induces exactly the multivariate hypergeometric law for
+  fixed tested denominators and resistant totals. When resistance exceeds half
+  the population, it samples the susceptible complement instead.
+
+The integer range sampler uses multiply-high rejection, not biased modulo or
+floating-point uniforms. There is no Gaussian/binomial approximation to the
+hypergeometric. Slots in the remaining population are removed with partial
+Fisher–Yates; repeated area labels still represent distinct observations.
+
+Streams use cuRAND Philox4x32-10 with the master seed and subsequence
+`2*absolute_permutation + null_id`. Absolute indices must be below `2^63`.
+This separates the two null streams and makes replay independent of batching
+and generator block size (64/128/256 threads). The RNG version, compiled cuRAND
+header version/build and CUDA runtime are exposed for provenance. See
+[NVIDIA's cuRAND device API](https://docs.nvidia.com/cuda/archive/12.8.2/curand/group__DEVICE.html).
+
+The population of one year must fit int32, the complete population must not
+exceed `2^53`, and each site needs a positive total denominator. Scratch is
+`4 * batch * max_year_population` bytes, in addition to fields and score arrays.
+It is reused across years and batches. Allocation failure is an error, with no
+approximate fallback. This first exact implementation expands population labels
+once and samples explicit slots; it is not a claim of optimal GPU sampling.
+
+`gi_csr_null_fields` is a diagnostic export, optionally including raw integer
+counts for every year. `gi_csr_null_simulate` keeps fields and accumulators
+resident. Optional timing synchronizes diagnostic probes; leave it disabled for
+primary throughput. The host-only build exposes error-returning stubs and does
+not silently substitute a CPU RNG. GPU streams intentionally differ from NumPy.
