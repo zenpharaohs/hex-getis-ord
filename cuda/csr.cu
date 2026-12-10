@@ -98,6 +98,7 @@ struct NullModel {
     double profile[4]{}; // classic generation, count generation, classic score, count score
 #ifndef GI_CSR_HOST_ONLY
     Device counts,populations,resistant,cumulative,denominators,rates;
+    Device alias_thresholds,alias_indices;
     Device pool,year_counts,ge,le;
 #endif
 };

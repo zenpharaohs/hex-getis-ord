@@ -7,6 +7,7 @@ lib=ct.CDLL(sys.argv[1])
 fp=np.ctypeslib.ndpointer(dtype=np.float64,ndim=1,flags='C_CONTIGUOUS')
 ip=np.ctypeslib.ndpointer(dtype=np.int64,ndim=1,flags='C_CONTIGUOUS')
 lib.gi_csr_backend.restype=ct.c_char_p
+lib.gi_csr_null_rng_version.restype=ct.c_char_p
 lib.gi_csr_create.argtypes=[ct.c_int64,ct.c_int64,ip,ip]; lib.gi_csr_create.restype=ct.c_void_p
 lib.gi_csr_free.argtypes=[ct.c_void_p]
 lib.gi_csr_null_model.argtypes=[ct.c_void_p,ct.c_int64,ip,ip,fp]
@@ -49,7 +50,8 @@ try:
         # 400-million-element population pool on host or device.
         big=np.full(4,100000000,dtype=np.int64)
         assert lib.gi_csr_null_model(ctx,1,big,np.array([1],dtype=np.int64),np.array([.1,.4,.7,.2]))
-        assert lib.gi_csr_null_scratch_slots(ctx)==2
+        expected_slots=4 if lib.gi_csr_null_rng_version()==b'philox4x32-10-stale-alias-v1' else 2
+        assert lib.gi_csr_null_scratch_slots(ctx)==expected_slots
         plain,_=run(False)
         measured,_=run(True)
         for a,b in zip(plain,measured): np.testing.assert_array_equal(a,b)

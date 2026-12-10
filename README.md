@@ -142,3 +142,32 @@ counts for every year. `gi_csr_null_simulate` keeps fields and accumulators
 resident. Optional timing synchronizes diagnostic probes; leave it disabled for
 primary throughput. The host-only build exposes error-returning stubs and does
 not silently substitute a CPU RNG. GPU streams intentionally differ from NumPy.
+
+### Experimental stale-alias count sampler
+
+Configure with `-DGI_COUNT_STALE_ALIAS=ON` to replace only the count/year
+generator. The default remains Floyd. A shared exact integer Walker/Vose table
+proposes area i with probability c_i/N; accept with probability current_i/c_i,
+then decrement current_i. Conditional on acceptance the probability is
+current_i/(N-j), exactly the without-replacement law. Sampling min(R,N-R) and
+complementing bounds the expected proposals per accepted draw by two.
+
+Scratch is `4 * k * batch` bytes, reused across years, or zero when every year
+needs zero draws. Read-only tables occupy another `8 * years * k` bytes. The
+signed-int32 year-population limit is unchanged; table construction checks before
+adding counts. Empty and full years bypass table construction and scratch access.
+The kernel still assigns one thread to each permutation, with sequential draws;
+it does not parallelize draws within a permutation. Reduced scratch is not a
+speed guarantee. Benchmark on the intended GPU and population sizes.
+
+RNG version is `philox4x32-10-stale-alias-v1`. Philox stream addresses and the
+classic generator are unchanged, but count fields differ because RNG consumption
+changes. Use new checkpoints with this version; do not mix old replay fields.
+`count_alias_host` checks exact integer table weights on 2,000 randomized vectors,
+invalid/range inputs, and seven enumerated hypergeometric laws. CUDA execution
+also requires distribution, replay and same-field scoring acceptance checks.
+
+Adapted from the supplied `stale-alias-null.patch` (SHA256
+`39d283d61358a5146b1d24820c795e0f87504554a6ba007eebc02e79b864cb15`),
+with build/model integration, signed-range checks, empty/full-year handling,
+versioning and expanded tests.

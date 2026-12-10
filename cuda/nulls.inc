@@ -1,7 +1,11 @@
 // Included after the shared CSR types/kernels. No approximate distribution
 // samplers: integer rejection + Fisher-Yates (classic) / Floyd (count slots).
 extern "C" const char *gi_csr_null_rng_version() {
+#ifdef GI_COUNT_STALE_ALIAS
+    return "philox4x32-10-stale-alias-v1";
+#else
     return "philox4x32-10-floyd-slots-v2";
+#endif
 }
 #ifndef GI_CSR_HOST_ONLY
 // Lemire multiply-high rejection. Discard the incomplete residue interval;
@@ -81,6 +85,9 @@ __global__ void generate_count(double *out,int32_t *selected,const int64_t *coun
     }
     for(int64_t i=0;i<k;++i) v[i]/=denominators[i];
 }
+#ifdef GI_COUNT_STALE_ALIAS
+#include "count_alias.inc"
+#endif
 static void null_range(GiCsr *c,uint64_t first,int64_t samples) {
     require(c && c->nulls,"Null model not configured");
     require(samples>0 && first<(uint64_t(1)<<63) &&
@@ -101,10 +108,17 @@ static void null_generate(GiCsr *c,uint64_t seed,uint64_t first,int64_t samples,
     unsigned grid=unsigned((samples+n.threads-1)/n.threads);
     if(method==0)
         generate_classic<<<grid,n.threads>>>(c->x.as<double>(),n.rates.as<double>(),c->k,samples,seed,first);
-    else
+    else {
+#ifdef GI_COUNT_STALE_ALIAS
+        generate_count_alias<<<grid,n.threads>>>(c->x.as<double>(),n.pool.as<int32_t>(),n.counts.as<int64_t>(),
+            n.populations.as<int32_t>(),n.resistant.as<int32_t>(),n.alias_thresholds.as<uint32_t>(),
+            n.alias_indices.as<int32_t>(),n.denominators.as<double>(),n.years,c->k,samples,seed,first,raw);
+#else
         generate_count<<<grid,n.threads>>>(c->x.as<double>(),n.pool.as<int32_t>(),n.counts.as<int64_t>(),
             n.populations.as<int32_t>(),n.resistant.as<int32_t>(),n.cumulative.as<int32_t>(),
             n.denominators.as<double>(),n.years,c->k,samples,seed,first,raw);
+#endif
+    }
     check(cudaGetLastError());
 }
 static void null_score(GiCsr *c,int64_t samples,int method) {
@@ -141,6 +155,10 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
         auto model=std::make_unique<NullModel>(); model->years=years;
         std::vector<int32_t> populations(years),resistant(years),cumulative(size_t(years*c->k));
         std::vector<int64_t> denominator(c->k);
+#ifdef GI_COUNT_STALE_ALIAS
+        std::vector<uint32_t> thresholds(size_t(years*c->k));
+        std::vector<int32_t> aliases(size_t(years*c->k));
+#endif
         int64_t total=0;
         for(int64_t y=0;y<years;++y) {
             int64_t population=0;
@@ -156,9 +174,17 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
             populations[y]=int32_t(population); resistant[y]=int32_t(year_resistant[y]);
             model->max_population=std::max(model->max_population,population);
             int64_t draws=std::min(year_resistant[y],population-year_resistant[y]);
+#ifdef GI_COUNT_STALE_ALIAS
+            if(draws) {
+                require(count_alias_build(counts+y*c->k,int32_t(c->k),thresholds.data()+y*c->k,
+                                          aliases.data()+y*c->k)==0,"Invalid count alias table");
+                model->scratch_slots=c->k;
+            }
+#else
             int64_t capacity=draws ? 1 : 0;
             while(capacity<2*draws) capacity*=2;
             model->scratch_slots=std::max(model->scratch_slots,capacity);
+#endif
         }
         std::vector<double> denominators(c->k);
         for(int64_t i=0;i<c->k;++i) {
@@ -170,7 +196,12 @@ extern "C" int gi_csr_null_model(GiCsr *c,int64_t years,const int64_t *counts,
         model->counts.put(counts,size_t(years*c->k));
         model->populations.put(populations.data(),populations.size());
         model->resistant.put(resistant.data(),resistant.size());
+#ifdef GI_COUNT_STALE_ALIAS
+        model->alias_thresholds.put(thresholds.data(),thresholds.size());
+        model->alias_indices.put(aliases.data(),aliases.size());
+#else
         model->cumulative.put(cumulative.data(),cumulative.size());
+#endif
         model->denominators.put(denominators.data(),denominators.size()); model->rates.put(rates,size_t(c->k));
         c->nulls=std::move(model); c->profile_valid=false;
 #endif
