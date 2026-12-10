@@ -1,0 +1,506 @@
+{
+  "status": "passed",
+  "public_data_only": true,
+  "settings": {
+    "out": "../work/getis-public-columbus-queen-v1",
+    "permutations": 9999,
+    "seed": 20261210,
+    "batch": 1024,
+    "repeats": 3,
+    "graph": "queen",
+    "radius": 0.75,
+    "csr_library": "../work/cuda-dev/getis-alias-build/gistar_csr.dll",
+    "radius_library": null,
+    "radius_host": false
+  },
+  "dataset": "Columbus neighborhood crime, 1980; Anselin (1988), Table 12.1",
+  "data_source": "https://github.com/pysal/libpysal/tree/main/libpysal/examples/columbus",
+  "dataset_sha256": {
+    ".shp": "f79a9a4ea814ef3abbc3780c6f91816a6ee56edf60b2c5592158e66b317a4da1",
+    ".shx": "ce8fdc2a975081d686533e855d17032f2ddccabd5fd72021cb0d1f3ef8bde0c7",
+    ".dbf": "b82171027d294bec701f5a7732eeaf8e0eb6a075b6900daac91c7533bf80bda2"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "esda": "2.9.0",
+    "libpysal": "4.14.1",
+    "geopandas": "1.2.1",
+    "matplotlib": "3.10.8"
+  },
+  "source_sha256": "0a2bbc98614cc58c0498fe6e591e9c9f23a2e8c857bbf4f35018ddd97d2c79b7",
+  "c_source_sha256": "532cc7728757d9d8dd29b002a42b18f01c649d8e735ac23bcd7699ae0d283604",
+  "graph": "queen",
+  "radius": null,
+  "coordinate_units": "polygon geometry units; source has no declared CRS; no metric-distance claim",
+  "analytic_z_max_abs_error": 1.1102230246251565e-15,
+  "analytic_numpy_pysal_max_abs_error": 2.220446049250313e-15,
+  "same_field_inclusive_tail_counts_identical": true,
+  "generation_seconds": 0.027811099993414246,
+  "timing_scope": "shared-field scoring only; generation/setup excluded; one warmup then median repetitions",
+  "timings": {
+    "pysal_analytic_on_shared_fields": {
+      "median_seconds": 2.5204311999987112,
+      "seconds": [
+        2.9184748000116087,
+        2.506529300007969,
+        2.5204311999987112
+      ]
+    },
+    "c_shared_fields": {
+      "median_seconds": 0.00200089999998454,
+      "seconds": [
+        0.001953800005139783,
+        0.00200089999998454,
+        0.0020081999973626807
+      ]
+    },
+    "cuda_shared_fields": {
+      "median_seconds": 0.003732999990461394,
+      "seconds": [
+        0.005060799987404607,
+        0.003718699997989461,
+        0.003732999990461394
+      ]
+    }
+  },
+  "unique_neighborhood_tests": 48,
+  "inference": "two-sided whole-field permutation p=(1+tail)/(B+1), doubled smaller tail; BH and BY",
+  "bh_counts": {
+    "hot": 9,
+    "cold": 2,
+    "not_significant": 38
+  },
+  "by_counts": {
+    "hot": 0,
+    "cold": 0,
+    "not_significant": 49
+  },
+  "areas": [
+    {
+      "polyid": 1,
+      "value": 15.72598,
+      "z": -1.4327796539664275,
+      "p": 0.1602,
+      "bh_q": 0.27462857142857144,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 2,
+      "value": 18.801754,
+      "z": -1.3400080974641624,
+      "p": 0.198,
+      "bh_q": 0.3168,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 3,
+      "value": 30.626781,
+      "z": -0.7719986809531127,
+      "p": 0.4642,
+      "bh_q": 0.6022054054054055,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 4,
+      "value": 32.38776,
+      "z": -0.13173336449050613,
+      "p": 0.914,
+      "bh_q": 0.945,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 5,
+      "value": 50.73151,
+      "z": 1.285362798437344,
+      "p": 0.191,
+      "bh_q": 0.31613793103448273,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 6,
+      "value": 26.066658,
+      "z": 0.06864804381109103,
+      "p": 0.945,
+      "bh_q": 0.945,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 7,
+      "value": 0.178269,
+      "z": 0.6613648377478616,
+      "p": 0.5196,
+      "bh_q": 0.656336842105263,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 8,
+      "value": 38.425858,
+      "z": 1.0130239506166288,
+      "p": 0.3116,
+      "bh_q": 0.43990588235294115,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 9,
+      "value": 30.515917,
+      "z": 0.21914344323292423,
+      "p": 0.8458,
+      "bh_q": 0.922690909090909,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 10,
+      "value": 34.000835,
+      "z": -1.1375276633502847,
+      "p": 0.2652,
+      "bh_q": 0.38574545454545456,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 11,
+      "value": 62.275448,
+      "z": 2.625150847289237,
+      "p": 0.0072,
+      "bh_q": 0.0432,
+      "by_q": 0.19262003796276997
+    },
+    {
+      "polyid": 12,
+      "value": 56.705669,
+      "z": 1.7153665449077795,
+      "p": 0.0824,
+      "bh_q": 0.17978181818181818,
+      "by_q": 0.801610663036982
+    },
+    {
+      "polyid": 13,
+      "value": 46.716129,
+      "z": 0.6613648377478616,
+      "p": 0.5196,
+      "bh_q": 0.656336842105263,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 14,
+      "value": 57.066132,
+      "z": 1.6612772380224423,
+      "p": 0.0938,
+      "bh_q": 0.1876,
+      "by_q": 0.8364703500420287
+    },
+    {
+      "polyid": 15,
+      "value": 48.585487,
+      "z": 2.520775918142233,
+      "p": 0.0114,
+      "bh_q": 0.049745454545454544,
+      "by_q": 0.22180489219955327
+    },
+    {
+      "polyid": 16,
+      "value": 54.838711,
+      "z": 3.475051356160124,
+      "p": 0.0004,
+      "bh_q": 0.0168,
+      "by_q": 0.0749077925410772
+    },
+    {
+      "polyid": 17,
+      "value": 36.868774,
+      "z": -1.5395877595081064,
+      "p": 0.1314,
+      "bh_q": 0.2336,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 18,
+      "value": 43.962486,
+      "z": 2.060228193692644,
+      "p": 0.0354,
+      "bh_q": 0.1068,
+      "by_q": 0.47619953829684797
+    },
+    {
+      "polyid": 19,
+      "value": 54.521965,
+      "z": 1.6630635488503158,
+      "p": 0.0988,
+      "bh_q": 0.189696,
+      "by_q": 0.8458159889209632
+    },
+    {
+      "polyid": 20,
+      "value": 0.223797,
+      "z": -1.263145774670326,
+      "p": 0.2088,
+      "bh_q": 0.32330322580645166,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 21,
+      "value": 40.074074,
+      "z": 0.9580126064234571,
+      "p": 0.3546,
+      "bh_q": 0.47280000000000005,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 22,
+      "value": 33.705048,
+      "z": 0.07875514914120181,
+      "p": 0.9362,
+      "bh_q": 0.945,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 23,
+      "value": 20.048504,
+      "z": -2.0028120252368056,
+      "p": 0.0486,
+      "bh_q": 0.1296,
+      "by_q": 0.5778601138883098
+    },
+    {
+      "polyid": 24,
+      "value": 38.297871,
+      "z": 3.2710944318080877,
+      "p": 0.0012,
+      "bh_q": 0.0168,
+      "by_q": 0.0749077925410772
+    },
+    {
+      "polyid": 25,
+      "value": 61.299175,
+      "z": 3.19517161455331,
+      "p": 0.0014,
+      "bh_q": 0.0168,
+      "by_q": 0.0749077925410772
+    },
+    {
+      "polyid": 26,
+      "value": 40.969742,
+      "z": 2.1189129279010097,
+      "p": 0.0356,
+      "bh_q": 0.1068,
+      "by_q": 0.47619953829684797
+    },
+    {
+      "polyid": 27,
+      "value": 52.79443,
+      "z": 0.281128853783988,
+      "p": 0.785,
+      "bh_q": 0.9190243902439025,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 28,
+      "value": 56.919785,
+      "z": 2.8058612875858495,
+      "p": 0.0056,
+      "bh_q": 0.0384,
+      "by_q": 0.17121781152246215
+    },
+    {
+      "polyid": 29,
+      "value": 60.750446,
+      "z": 3.2860702391025716,
+      "p": 0.0008,
+      "bh_q": 0.0168,
+      "by_q": 0.0749077925410772
+    },
+    {
+      "polyid": 30,
+      "value": 68.892044,
+      "z": 2.630255905041155,
+      "p": 0.0084,
+      "bh_q": 0.0448,
+      "by_q": 0.19975411344287256
+    },
+    {
+      "polyid": 31,
+      "value": 17.677214,
+      "z": -2.041135558680598,
+      "p": 0.0346,
+      "bh_q": 0.1068,
+      "by_q": 0.47619953829684797
+    },
+    {
+      "polyid": 32,
+      "value": 19.145592,
+      "z": -2.851023176579862,
+      "p": 0.002,
+      "bh_q": 0.019200000000000002,
+      "by_q": 0.0856089057612311
+    },
+    {
+      "polyid": 33,
+      "value": 41.968163,
+      "z": 0.4354140214125117,
+      "p": 0.6628,
+      "bh_q": 0.79536,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 34,
+      "value": 23.974028,
+      "z": -1.7803803143238708,
+      "p": 0.0676,
+      "bh_q": 0.1545142857142857,
+      "by_q": 0.6889478606499072
+    },
+    {
+      "polyid": 35,
+      "value": 39.175053,
+      "z": -0.23482663626513592,
+      "p": 0.8172,
+      "bh_q": 0.922690909090909,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 36,
+      "value": 14.305556,
+      "z": -2.6747191516661895,
+      "p": 0.0048,
+      "bh_q": 0.0384,
+      "by_q": 0.17121781152246215
+    },
+    {
+      "polyid": 37,
+      "value": 42.445076,
+      "z": 2.5011199642272794,
+      "p": 0.0112,
+      "bh_q": 0.049745454545454544,
+      "by_q": 0.22180489219955327
+    },
+    {
+      "polyid": 38,
+      "value": 53.710938,
+      "z": 1.7012384063841466,
+      "p": 0.0908,
+      "bh_q": 0.1876,
+      "by_q": 0.8364703500420287
+    },
+    {
+      "polyid": 39,
+      "value": 19.100863,
+      "z": -2.273242667654193,
+      "p": 0.019,
+      "bh_q": 0.07015384615384615,
+      "by_q": 0.31280177105065204
+    },
+    {
+      "polyid": 40,
+      "value": 16.241299,
+      "z": -2.324828432953443,
+      "p": 0.013,
+      "bh_q": 0.052,
+      "by_q": 0.2318574531033342
+    },
+    {
+      "polyid": 41,
+      "value": 18.905146,
+      "z": -1.8210729567158632,
+      "p": 0.0642,
+      "bh_q": 0.1545142857142857,
+      "by_q": 0.6889478606499072
+    },
+    {
+      "polyid": 42,
+      "value": 16.49189,
+      "z": -1.8025506299170737,
+      "p": 0.0648,
+      "bh_q": 0.1545142857142857,
+      "by_q": 0.6889478606499072
+    },
+    {
+      "polyid": 43,
+      "value": 36.663612,
+      "z": 0.1885790442414614,
+      "p": 0.844,
+      "bh_q": 0.922690909090909,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 44,
+      "value": 25.962263,
+      "z": -0.158210621179979,
+      "p": 0.8742,
+      "bh_q": 0.93248,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 45,
+      "value": 29.028488,
+      "z": -0.5167331736559622,
+      "p": 0.6056,
+      "bh_q": 0.7453538461538463,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 46,
+      "value": 16.530533,
+      "z": -1.9747223393608553,
+      "p": 0.0416,
+      "bh_q": 0.11745882352941175,
+      "by_q": 0.5237250705392961
+    },
+    {
+      "polyid": 47,
+      "value": 27.822861,
+      "z": -1.5106014466942164,
+      "p": 0.1306,
+      "bh_q": 0.2336,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 48,
+      "value": 26.645266,
+      "z": -0.9816419930619058,
+      "p": 0.3208,
+      "bh_q": 0.4399542857142857,
+      "by_q": 1.0
+    },
+    {
+      "polyid": 49,
+      "value": 22.541491,
+      "z": -1.1331046537194966,
+      "p": 0.259,
+      "bh_q": 0.38574545454545456,
+      "by_q": 1.0
+    }
+  ],
+  "cuda": {
+    "runtime": {
+      "backend": "cuda-fp64",
+      "device": 0,
+      "compute_major": 8,
+      "compute_minor": 9,
+      "driver": 13020,
+      "runtime": 13020,
+      "compiler_major": 13,
+      "compiler_minor": 2,
+      "curand_header_version": 10402,
+      "curand_header_build": 51,
+      "uuid": "b4f8b74d642933e534914366b464903d"
+    },
+    "library_sha256": "09558df9cb5445dbca3204129d9ef16c630912d9b545c7b42553020e16a67f02",
+    "gpu_rng_version": "philox4x32-10-stale-alias-v1",
+    "build": {
+      "development_build": true,
+      "count_sampler": "gpu-stale-alias",
+      "library_sha256": "09558df9cb5445dbca3204129d9ef16c630912d9b545c7b42553020e16a67f02",
+      "git_status": " M CMakeLists.txt\n M cuda/csr.cu\n M cuda/nulls.inc\n M tests/check_null_profile.py\n?? cuda/count_alias.cpp\n?? cuda/count_alias.h\n?? cuda/count_alias.inc\n?? tests/check_count_alias.cpp\n",
+      "source_sha256": {
+        "cuda/csr.cu": "3c9b8f07d338b12ba290c1e64ea15122ee675d7fc8ede1df35f2851481252455",
+        "cuda/nulls.inc": "b0c8f7e87130c38b34817dc458fc20a9f006551ca337cca66b9bb641c954f7e8",
+        "cuda/count_alias.cpp": "521f5d7c7384936e51d0ed2bd67456240f4702ea84f0d49161caaa5163d7dcac",
+        "cuda/count_alias.h": "e45c2764aac7ce29ad6a3b3e974636c9071da8138beb4b783eb4002e27f657a6",
+        "cuda/count_alias.inc": "03fb1a5e948a20bc8ff472022d51c1e3cec6dbaff355df4b1d0d2261f433ee0d"
+      }
+    }
+  }
+}
