@@ -107,6 +107,12 @@ primary throughput and separate profiled probes to diagnose bottlenecks.
 
 ### Resident null generation
 
+For the measured A100 memory/runtime tradeoff and deployment guidance, see
+[CUDA sampler benchmarks](CUDA_SAMPLER_BENCHMARKS.md): pooled with large batches
+for Clinwulf, stale-alias as the lower-scratch option for smaller GPUs. The
+report identifies the required pinned pooled version; the current build default
+remains Floyd.
+
 The optional `gi_csr_null_*` API configures year-major tested counts, resistant
 totals per year and the observed rate vector. It generates and scores both
 nulls entirely on the GPU, downloading only compact counters and moments:
