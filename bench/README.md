@@ -51,6 +51,28 @@ single-thread host about 70% (uniform 1M, r 0.12: 16.1 s vs 9.34 s on 8 Dec),
 so the gap widens. This host column is the fair baseline for a parallel CPU
 backend: same packed geometry, same compensated sums, one thread.
 
+### Parallel host traversal (Hexcore `0d50af6`)
+
+`host_t0_*.csv`: the same sweep with `--host-check --threads 0` (all 18 cores,
+Grand Central Dispatch), Hexcore branch `radius-host-parallel`. Output is bitwise
+identical to one thread; the FP64 check passes everywhere. Median scoring seconds:
+
+| Case | Host, 1 thread | Host, 18 threads | Metal | 18 threads / 1 | Metal vs 18 threads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| uniform 100k, r 0.025 | 0.116 | 0.00819 | 0.00226 | 14.2x | 3.6x |
+| uniform 100k, r 0.12 | 0.470 | 0.0323 | 0.00458 | 14.5x | 7.1x |
+| clustered 100k, r 0.12 | 0.426 | 0.0311 | 0.00908 | 13.7x | 3.4x |
+| uniform 1M, r 0.025 | 3.59 | 0.243 | 0.0379 | 14.8x | 6.4x |
+| uniform 1M, r 0.12 | 16.1 | 1.09 | 0.0999 | 14.8x | 10.9x |
+| clustered 1M, r 0.025 | 8.55 | 0.609 | 0.0843 | 14.0x | 7.2x |
+| clustered 1M, r 0.12 | 15.7 | 1.16 | 0.166 | 13.5x | 7.0x |
+
+Build plus seven radii: uniform 1M 68.0 s (1 thread), 4.74 s (18), 0.55 s
+(Metal); clustered 1M 102.8 s, 7.52 s, 1.06 s. Eighteen threads reach about 14x
+(78-82% efficiency). Metal remains 3-11x ahead at 1e5-1e6 sites; the margin is
+smallest at small neighborhoods and 100k sites, where per-pass dispatch cost is a
+larger share. The parallel host is the fast path wherever no GPU is available.
+
 ## Recorded results, 8 December 2026
 
 `results/2026-12-08/` holds the original run on the MacBook Pro M5 Max (40-core GPU,
