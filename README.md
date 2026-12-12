@@ -59,6 +59,23 @@ The test compares counts and analytic z-scores for every site at three radii, in
 
 [Getis and Ord (1992)](https://doi.org/10.1111/j.1538-4632.1992.tb00261.x) · [MIT license](LICENSE)
 
+## Automatic backend selection
+
+`gi_context_auto()` (in `metal/gistar.h`) times short synthetic queries on the
+GPU, when present, and on the CPU at one thread and at every thread, over 200 to
+200,000 sites at about 16 and 256 mean neighbors; on an M5 Max this takes well
+under a second. Each `gi_score` then uses the backend with the least predicted
+time, interpolated from those measurements, with the mean neighbor count
+estimated from bounding-box density and corrected by earlier queries on the same
+index. `gi_last_backend` reports the choice; `gi_backend_probe` and
+`gi_set_backend_probe` export and restore the timings, e.g. for a per-device
+cache. Host results are bitwise identical for every thread count, and all
+backends share the packed arithmetic and FP64 cutoff checks. On the M5 Max it
+chooses one thread only for tiny queries, all threads through a few thousand
+sites and Metal from about 10,000-30,000 sites; see `bench/README.md` for the
+measured crossovers. Check with `tests/check_auto.cpp` (set `GI_AUTO_DEBUG=1`
+to print the probe).
+
 ## CUDA on Linux or Windows
 
 The CUDA radius backend shares Hexcore's packed traversal and cutoff logic with

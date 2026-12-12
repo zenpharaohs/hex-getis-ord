@@ -13,6 +13,24 @@ void gi_close_context(GiContext *);
 // the serial verification path, 0 uses every hardware thread. Results are
 // bitwise identical for every count; GPU backends ignore it. Returns 0 on error.
 int gi_set_threads(GiContext *, int threads);
+// Automatic backend selection. gi_context_auto times synthetic queries (about
+// half a second) on the GPU, when present, and on the CPU at one thread and at
+// every thread, over sizes 200, 2,000, 20,000 and (GPU only) 200,000 sites at
+// about 16 and 256 mean neighbors. Each score then uses the backend with the
+// least predicted time, interpolated from that grid; the mean neighbor count is
+// estimated from bounding-box density, corrected by neighbors observed on
+// earlier queries of the same index. A GPU index is built on first use.
+// Indexes keep what they need after gi_close_context.
+enum { GI_BACKEND_ONE = 0, GI_BACKEND_ALL = 1, GI_BACKEND_GPU = 2, GI_PROBE_VALUES = 24 };
+GiContext *gi_context_auto(void);
+// times[(backend*4 + size)*2 + k] in seconds; NaN where not measured.
+// gi_set_backend_probe replaces the probe for later scores, e.g. with times
+// cached per device, or NaN entries to exclude a backend. Automatic contexts
+// only; at least one host backend must keep usable times.
+int gi_backend_probe(GiContext *, double times[GI_PROBE_VALUES]);
+int gi_set_backend_probe(GiContext *, const double times[GI_PROBE_VALUES]);
+// Backend that served the last successful score on this index, or -1.
+int gi_last_backend(GiIndex *);
 const char *gi_error(void); // latest error on this thread
 // xy is interleaved x,y in planar distance units. The index owns its input copy.
 // Optional phases[4] receives insert, hierarchy, export, and upload seconds.
