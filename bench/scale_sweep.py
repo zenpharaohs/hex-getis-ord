@@ -140,6 +140,8 @@ def main():
     p.add_argument('--sample-fp64',type=int,metavar='SITES',help='Use a direct FP64 sample per dataset instead of building PySAL graphs')
     p.add_argument('--sample-seed',type=int,default=1701)
     p.add_argument('--host-check',action='store_true')
+    p.add_argument('--threads',type=int,default=1,
+                   help='CPU threads for --host-check traversal (0 = all cores); results are bitwise identical')
     p.add_argument('--sum-mode',type=int,choices=[0,1,2],default=1,
                    help='gi_build_sum mode: 0 plain FP32, 1 compensated FP32 (default, as used by werneburg-research), 2 exact integer')
     args=p.parse_args()
@@ -151,12 +153,15 @@ def main():
         p.error('Sample size must be positive and seed nonnegative.')
     if any(len(xs)!=len(set(xs)) for xs in (args.radii,args.layouts,args.sizes)):
         p.error('Supply unique radii, layouts and sizes.')
-    mode='host' if args.host_check else 'metal'
+    if args.threads<0 or (args.threads!=1 and not args.host_check):
+        p.error('--threads applies to --host-check and must be nonnegative.')
+    mode=f'host_t{args.threads}' if args.host_check else 'metal'
     prefix=args.output/f'{mode}_scale_sum{args.sum_mode}_{datetime.now():%Y%m%d_%H%M%S_%f}'
     prefix.mkdir(parents=True)
     print(f'Results: {prefix.resolve()}',flush=True)
     failed=False
     backend=NativeBackend(args.library,args.host_check)
+    backend.set_threads(args.threads)
     try:
         backend.trial(*dataset('uniform',64),[.025],args.workers)
         with (prefix/'timings.csv').open('w') as tf,(prefix/'validation.csv').open('w') as vf, (prefix/'trials.csv').open('w') as raw:

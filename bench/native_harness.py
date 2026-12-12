@@ -19,6 +19,8 @@ class NativeBackend:
         self.lib.gi_context.restype = ct.c_void_p
         self.lib.gi_close_context.argtypes = [ct.c_void_p]
         self.lib.gi_close_context.restype = None
+        self.lib.gi_set_threads.argtypes = [ct.c_void_p, ct.c_int]
+        self.lib.gi_set_threads.restype = ct.c_int
         self.lib.gi_build.argtypes = [ct.c_void_p,array(np.float64,2,flags='C'),f64,
                                       ct.c_int,ct.c_double,ct.c_int,f64]
         self.lib.gi_build.restype = ct.c_void_p
@@ -34,6 +36,10 @@ class NativeBackend:
         self.lib.gi_error.restype = ct.c_char_p
         self.context = self.lib.gi_context(host)
         if not self.context:
+            raise RuntimeError(self.lib.gi_error().decode())
+
+    def set_threads(self, threads):
+        if not self.lib.gi_set_threads(self.context, threads):
             raise RuntimeError(self.lib.gi_error().decode())
 
     def close(self):

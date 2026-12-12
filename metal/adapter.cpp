@@ -50,6 +50,18 @@ GiContext* gi_context(int host) {
 }
 
 void gi_close_context(GiContext* ctx) { delete ctx; }
+
+int gi_set_threads(GiContext* ctx, int threads) {
+    if (!ctx) {
+        record("Missing Gi* context");
+        return 0;
+    }
+    if (!hx_radius_set_threads(ctx->handle, threads)) {
+        record(hx_radius_error());
+        return 0;
+    }
+    return 1;
+}
 void gi_free(GiIndex* index) { delete index; }
 
 GiIndex* gi_build_sum(GiContext* ctx, const double* xy, const double* values,

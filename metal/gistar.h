@@ -9,6 +9,10 @@ typedef struct GiIndex GiIndex;
 // 1 selects the native CPU verification backend.
 GiContext *gi_context(int host_check);
 void gi_close_context(GiContext *);
+// CPU threads for host-backend indexes built after this call: 1 (default) is
+// the serial verification path, 0 uses every hardware thread. Results are
+// bitwise identical for every count; GPU backends ignore it. Returns 0 on error.
+int gi_set_threads(GiContext *, int threads);
 const char *gi_error(void); // latest error on this thread
 // xy is interleaved x,y in planar distance units. The index owns its input copy.
 // Optional phases[4] receives insert, hierarchy, export, and upload seconds.
