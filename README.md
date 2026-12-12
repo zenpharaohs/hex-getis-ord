@@ -88,6 +88,12 @@ with CTest with assertions enabled in Release; it runs in builds that include th
 radius adapter. Portable CI configurations that disable that adapter do not run
 this integration test. The A100 launcher runs the complete native suite first.
 
+A separate [stream lifetime benchmark](bench/STREAM_AUDIT.md) measures fixed and
+changing geometries, index replacement and explicit profile resets. It includes
+startup/calibration in complete stream costs and provides a matching A100
+launcher using the existing Python/CMake environment. The proposed reusable
+sampler boundary is in [hypergeometric extraction notes](bench/HYPERGEOMETRIC_EXTRACTION.md).
+
 ## CUDA on Linux or Windows
 
 The CUDA radius backend shares Hexcore's packed traversal and cutoff logic with

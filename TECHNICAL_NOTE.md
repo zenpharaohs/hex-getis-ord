@@ -132,3 +132,12 @@ probe phases, cache reuse and query costs, and includes the laptop CUDA results.
 The full probe grid remains expensive; small jobs avoid it, and large/repeated
 workloads can explicitly calibrate or trigger refinement. This selection policy
 does not alter Gi* scores, null generation or the clinical correction families.
+
+
+The [stream benchmark](bench/STREAM_AUDIT.md) distinguishes reuse of one index,
+repeated geometries sharing a context, index invalidation, and deliberate profile
+reset. It compares complete finite-stream costs for forced backends and three
+automatic policies, with sampled independent FP64 score checks and complete count
+vector comparisons. This is a benchmark of the current policy, not a new adaptive
+selector or a batched GPU submission API. The [hypergeometric extraction proposal](bench/HYPERGEOMETRIC_EXTRACTION.md)
+separates reusable count sampling from the spatial/clinical null wrapper.
