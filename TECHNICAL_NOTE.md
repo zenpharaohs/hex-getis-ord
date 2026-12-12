@@ -147,3 +147,10 @@ separates reusable count sampling from the spatial/clinical null wrapper.
 lifetime distinction: context-local online timings, parallel CPU fallback,
 actual-work GPU trials, and separate index rebuild amortization. The ordinary
 automatic API remains available; neither path alters scores or null inference.
+
+
+[V5](bench/UNKNOWN_STARTUP_GATE.md) refines the unknown-context startup decision:
+use declared current-index lifetime as forward evidence, or assess inferred
+continuation only at doubling checkpoints starting after 128 completed queries.
+The benchmark separates unknown context with index hints from a fully unhinted
+stream and reports cold-start attempts and the first GPU query explicitly.

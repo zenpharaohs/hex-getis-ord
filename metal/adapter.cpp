@@ -319,7 +319,7 @@ GiContext* gi_context_auto_mode(int mode) {
 }
 
 GiContext* gi_context_auto() { return gi_context_auto_mode(1); }
-const char* gi_selector_version() { return "radius-selector-v4-stream-lifetime"; }
+const char* gi_selector_version() { return "radius-selector-v5-forward-startup"; }
 GiContext* gi_context_stream_mode(int mode,int64_t expected_queries) {
     if(expected_queries<0) { record("Negative stream query hint"); return nullptr; }
     auto* ctx=gi_context_auto_mode(mode);
@@ -605,7 +605,7 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
                     if(s.gpu && s.stream.prefer_gpu(n,stream_k,index->expected_queries,index->host,index->gpu))
                         backend=GI_BACKEND_GPU;
                     else if((!s.initialized || s.gpu) &&
-                            s.stream.explore(n,stream_k,ready,index->host,index->gpu)) {
+                            s.stream.explore(n,stream_k,ready,index->host,index->gpu,index->expected_queries)) {
                         initialize(s);
                         if(s.gpu) { backend=GI_BACKEND_GPU; exploring=true; }
                     }

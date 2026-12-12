@@ -1,3 +1,7 @@
+> V5 adds a truly unhinted stream policy, first-GPU-query diagnostics, and
+> [forward-looking startup checks](UNKNOWN_STARTUP_GATE.md). The A100 launcher
+> now measures nine policies in the short matrix and six in the long comparison.
+
 > Current policy update: [stream-aware selector v4](STREAM_SELECTOR.md) adds
 > `stream_unknown` and `stream_known`, plus parallel CPU fallback for small work.
 > The original six-policy laptop results below are retained as the v3 baseline.

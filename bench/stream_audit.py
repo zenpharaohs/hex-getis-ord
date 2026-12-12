@@ -27,7 +27,7 @@ from calibration_audit import bind, snapshot
 from sampled_fp64 import direct_rows, sample_ids
 from selector_audit import configuration
 
-POLICIES = ('serial', 'parallel', 'gpu', 'auto_default', 'auto_hint', 'auto_warm', 'stream_unknown', 'stream_known')
+POLICIES = ('serial', 'parallel', 'gpu', 'auto_default', 'auto_hint', 'auto_warm', 'stream_unknown', 'stream_unhinted', 'stream_known')
 SCENARIOS = ('fixed', 'changing', 'invalidating', 'profile-reset')
 
 
@@ -212,7 +212,7 @@ def worker(config, policy, destination):
                     raise RuntimeError(api.gi_error().decode())
                 epoch = event['epoch']
                 totals['index_builds'] += 1
-                if policy in ('auto_hint', 'auto_warm') or streaming:
+                if policy in ('auto_hint', 'auto_warm') or (streaming and policy!='stream_unhinted'):
                     if not api.gi_set_expected_queries(index, event['remaining_index_queries']):
                         raise RuntimeError('Invalid expected-query hint')
             t = perf_counter()
@@ -282,7 +282,7 @@ def analyze_prefixes(case):
 def summary(report):
     print('Status:', report['status'])
     print('Session wall includes context, calibration, all builds/scores and teardown; validation is excluded.')
-    print('scenario layout n policy runs median_ms min_ms max_ms builds contexts probes stream_explorations sustained_cpu_break_even_query')
+    print('scenario layout n policy runs median_ms min_ms max_ms builds contexts probes stream_explorations stream_initializations first_gpu_query sustained_cpu_break_even_query')
     for case in report['cases']:
         for policy in report['settings']['policies']:
             rows = [r for r in case['runs'] if r['policy'] == policy and r['status'] == 'passed']
@@ -294,6 +294,8 @@ def summary(report):
                   *(f'{x:.3f}' for x in (statistics.median(times), min(times), max(times))),
                   rows[0]['totals']['index_builds'], rows[0]['totals']['contexts'], probes,
                   [sum(s['exploration_queries'] for s in row.get('stream_contexts',[])) for row in rows],
+                  [sum(s['gpu_initializations'] for s in row['stream_contexts']) if row.get('stream_contexts') else '-' for row in rows],
+                  [next((q['query']+1 for q in row['queries'] if q['backend']==2),None) for row in rows],
                   case.get('sustained_cpu_break_even_query',{}).get(policy))
 
 
@@ -397,6 +399,17 @@ def run(args):
                             raise AssertionError('Stream index accounting mismatch')
                         if any(sum(c['query_calls']) for c in row['calibration_contexts']):
                             raise AssertionError('Unexpected synthetic calibration in stream selector')
+                for row,_ in pending:
+                    if row['policy']=='stream_unhinted':
+                        starts=[0]+[e['query'] for e in events if e['reset_profile']]
+                        ends=starts[1:]+[len(events)]
+                        for start,end,diagnostics in zip(starts,ends,row['stream_contexts']):
+                            if end-start<=128 and diagnostics['gpu_initializations']:
+                                raise AssertionError('Cold GPU startup in a short unhinted context')
+                            first=next((q['query']-start for q in row['queries'][start:end] if q['backend']==2),None)
+                            if first is not None and not diagnostics['allocation_resets']:
+                                if first<128 or first & (first-1):
+                                    raise AssertionError('Unhinted cold startup outside a continuation checkpoint')
                 analyze_prefixes(case)
                 save()
                 print(json.dumps(dict(scenario=scenario,layout=layout,n=n,repetition=repetition,status='passed',

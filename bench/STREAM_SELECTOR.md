@@ -1,3 +1,8 @@
+> Current version: [v5 forward-looking unknown startup gate](UNKNOWN_STARTUP_GATE.md).
+> It supersedes the v4 rule that could initialize a cold device based on past
+> CPU work alone. The API and historical v4 measurements below remain applicable
+> except for that initial-startup decision.
+
 # Stream-aware selector v4
 
 `gi_context_stream_mode(mode, expected_queries)` creates an explicit stream

@@ -32,13 +32,37 @@ int main() {
     assert(!p.explore(20000,64,true,true,true)); // no late exploration
 
     StreamPolicy unknown; unknown.enabled=true; unknown.set_remaining(0);
-    for(int i=0;i<20;++i) unknown.observe(20000,64,1,.1,false);
-    assert(!unknown.known && unknown.explore(20000,64,false,true,false));
+    // Arbitrarily costly past work must not start a cold GPU in a short stream.
+    for(int i=0;i<128;++i) {
+        assert(!unknown.explore(20000,64,false,true,false));
+        unknown.observe(20000,64,1,.1,false);
+    }
+    assert(!unknown.known && unknown.continuation_checkpoint());
+    assert(unknown.explore(20000,64,false,true,false));
     unknown.exploration_spent=10;
     assert(!unknown.explore(20000,64,false,true,false));
     unknown.reset_allocation();
-    assert(unknown.cells.empty() && unknown.builds.empty() && unknown.baseline_work==0);
+    assert(unknown.cells.empty() && unknown.builds.empty() && unknown.baseline_work==0 && unknown.persistence_queries==0);
     assert(unknown.allocation_resets==1 && !unknown.explore(20000,64,true,true,false));
     for(int i=0;i<200;++i) unknown.cell(std::ldexp(1.,i/32),std::ldexp(1.,i%32));
     assert(unknown.cells.size()<=64);
+    // An actual index-lifetime declaration permits an early, repayable trial.
+    StreamPolicy hinted; hinted.set_remaining(0);
+    hinted.observe(20000,64,1,.02,false); hinted.observe(20000,64,1,.02,false);
+    assert(!hinted.explore(20000,64,false,true,false,1));
+    assert(hinted.explore(20000,64,false,true,false,128));
+    assert(!hinted.explore(20000,64,false,true,false,2));
+
+    // A skipped checkpoint cannot slide later as CPU time accumulates.
+    StreamPolicy window;
+    for(int i=0;i<128;++i) window.observe(20000,64,1,.001,false);
+    assert(window.continuation_checkpoint() && !window.explore(20000,64,false,true,false));
+    for(int i=128;i<256;++i) {
+        window.observe(20000,64,1,.02,false);
+        if(i<255) assert(!window.explore(20000,64,false,true,false));
+    }
+    assert(window.continuation_checkpoint() && window.explore(20000,64,false,true,false));
+    window.set_remaining(50); window.set_remaining(0);
+    assert(window.persistence_queries==0 && !window.continuation_checkpoint());
+
 }

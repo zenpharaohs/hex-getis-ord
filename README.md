@@ -61,6 +61,10 @@ The test compares counts and analytic z-scores for every site at three radii, in
 
 ## Automatic backend selection
 
+[V5 startup gating](bench/UNKNOWN_STARTUP_GATE.md) requires forward lifetime
+information or explicit continuation checkpoints before an unknown stream starts
+a cold GPU. Short unhinted streams stay on CPU.
+
 Use [`gi_context_stream_mode(mode, expected_queries)`](bench/STREAM_SELECTOR.md)
 for a context serving a stream of indexes/queries. It learns from actual work,
 uses parallel CPU for small jobs, and separately accounts for context and index
