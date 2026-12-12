@@ -63,6 +63,19 @@ the recorded sequence. This is per-index cold cost, not cold-process GPU startup
 Raw build/first/query times, choices, profiles, source/binary hashes, CPU budget,
 device information and failures are retained in `audit.json`.
 
+For small-case absolute costs, use the standard-library-only inspector; no
+simulation or CUDA allocation is performed:
+
+```bash
+python bench/inspect_selector_costs.py /existing/audit/audit.json --max-n 200 --switches-only
+```
+
+It prints context/calibration costs in milliseconds and per-index costs in
+microseconds, including complete-sequence excess over the fastest forced
+sequence. Remove `--switches-only` to display all small cases. First-query and
+sequence winners are determined separately. Observed warm-query ranges are not
+confidence intervals and need not imply persistent hardware differences.
+
 Inspect two penalties against the best measured forced backend:
 
 * Per-index one query: `(index preparation/build + first query) / best forced`.
