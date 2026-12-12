@@ -33,3 +33,5 @@ ctest --test-dir "$run/native" --output-on-failure
   --sizes 49 200 2000 20000 100000 --radii .025 .12 \
   --layouts uniform clustered corridor --mode 1 --trials 5 --sample 64 --workers 8 "$@"
 printf 'Finished: %s/audit/audit.json\n' "$run"
+
+"$python" bench/calibration_audit.py --library "$run/native/libgistar.so" --out "$run/calibration" --mode 1

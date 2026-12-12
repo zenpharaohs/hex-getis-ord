@@ -26,6 +26,7 @@ NAMES = ('serial', 'parallel', 'gpu', 'auto_once', 'auto_reuse')
 
 def configuration(path):
     lib = ct.CDLL(str(Path(path).resolve()))
+    lib.gi_error.restype=ct.c_char_p
     lib.gi_context_auto_mode.argtypes = [ct.c_int]
     lib.gi_context_auto_mode.restype = ct.c_void_p
     lib.gi_selector_version.restype = ct.c_char_p
@@ -66,6 +67,9 @@ def run(args):
     folder.mkdir(parents=True, exist_ok=False)
     library = str(Path(args.library).resolve())
     api = configuration(library)
+    from calibration_audit import bind, snapshot
+    bind(api)
+    api.gi_clear_calibration_cache()
     hardware = dict(system=platform.platform(), cpu=platform.processor(), logical_cpus=os.cpu_count(),
                     affinity_cpus=len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None,
                     slurm_cpus_per_task=os.environ.get('SLURM_CPUS_PER_TASK'),
@@ -78,10 +82,10 @@ def run(args):
     report = dict(status='running', synthetic_only=True, settings=vars(args), hardware=hardware,
         selector_version=api.gi_selector_version().decode(), library_sha256=hashlib.sha256(Path(library).read_bytes()).hexdigest(),
         started_utc=datetime.now(timezone.utc).isoformat(), context_seconds={}, cases=[],
-        notes=['Per-index cold timings use already-created contexts; GPU kernels may be warm from calibration.',
+        notes=['Per-index cold timings use already-created contexts; first auto query may include lazy calibration.',
                'Context creation/calibration is separate and must be added for fresh-process one-shot costs.',
                'Each sequence contains one first query and trials subsequent queries of the SAME radius.',
-               'auto_once has no workload hint; auto_reuse is told the sequence length.',
+               'auto_once has no workload hint; auto_reuse is told the sequence length. The auto context is shared across cases.',
                'Radius queries, not permutation generation. Held-out Gaussian clusters and corridors differ from compact calibration clusters.'])
     sources = ['metal/adapter.cpp','metal/gistar.h','bench/selector_audit.py','bench/datasets.py',
                'third_party/hexcore/native/radius/thread_budget.h']
@@ -107,6 +111,7 @@ def run(args):
                 backend.set_threads(0)
             contexts[name]=backend
             report['context_seconds'][name]=perf_counter()-begin
+        report['calibration_initial']=snapshot(api,contexts['auto'].context)
         times=np.zeros(48); builds=np.zeros(4)
         assert api.gi_selector_probe(contexts['auto'].context,times)
         assert api.gi_build_probe(contexts['auto'].context,builds)
@@ -166,7 +171,8 @@ def run(args):
                             case['backends'][name]=dict(build_seconds=built,first_query_seconds=durations[0],
                                 median_query_seconds=statistics.median(durations[1:]),query_seconds=durations,
                                 first_backend=chosen[0],last_backend=chosen[-1],chosen_backends=chosen,
-                                sequence_seconds=built+sum(durations), counts_identical=True)
+                                sequence_seconds=built+sum(durations), counts_identical=True,
+                                calibration_after=snapshot(api,b.context) if name.startswith('auto') else None)
                         finally:
                             b.lib.gi_free(index)
                     errors=[]
@@ -183,6 +189,13 @@ def run(args):
         if report['source_sha256']!={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources}:
             raise RuntimeError('Sources changed during benchmark')
         warm_b.lib.gi_free(warm_index); warm_index=None
+        report['calibration_final']=snapshot(api,contexts['auto'].context)
+        assert api.gi_selector_probe(contexts['auto'].context,times)
+        report['probe_seconds']=[float(v) if np.isfinite(v) else None for v in times]
+        assert api.gi_build_probe(contexts['auto'].context,builds)
+        report['gpu_build_probe_seconds']=builds.tolist()
+        assert api.gi_host_build_probe(contexts['auto'].context,builds)
+        report['host_build_probe_seconds']=builds.tolist()
         report['status']='passed'
     except Exception as exc:
         report.update(status='failed',error=str(exc)); raise

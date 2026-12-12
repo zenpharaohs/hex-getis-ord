@@ -63,20 +63,24 @@ The test compares counts and analytic z-scores for every site at three radii, in
 
 `gi_context_auto()` selects compensated FP32. `gi_context_auto_mode(mode)`
 calibrates the requested FP32, compensated or integer mode; automatic
-`gi_build_sum` rejects a mismatched mode. V2 probes uniform and compact-cluster
+`gi_build_sum` rejects a mismatched mode. Full profiles probe uniform and compact-cluster
 layouts at four target densities and estimates a new index's density from a
 small deterministic sample of distinct observation pairs. Both CPU and GPU
 indexes are lazy; selection includes their measured build cost, amortized only
 when the caller supplies `gi_set_expected_queries(index, count)` (default one).
 Tiny CPU queries with only one row chunk bypass redundant parallel selection.
 
-`gi_last_backend` records the chosen backend. V2 cache APIs are
+`gi_last_backend` records the chosen backend. The 48-value profile APIs are
 `gi_selector_probe`/`gi_set_selector_probe` (48 values), plus CPU/GPU build-time
 profiles. Cache keys must include selector version, arithmetic mode, hardware,
 toolchain and CPU allocation. The legacy 24-value getter remains memory-safe;
 its setter rejects old caches. Startup calibration has measurable cost, not a
 fixed sub-second guarantee. Reuse contexts; use an explicit backend when a
 one-shot workload cannot amortize calibration.
+
+The current selector initializes the GPU and probes lazily, reuses process-local
+profiles, and gates dense refinement by predicted workload savings. See
+[calibration policy, phase audit and reproduction](bench/CALIBRATION.md).
 
 See [selector audit and experiment protocol](bench/SELECTOR_AUDIT.md) for laptop
 results and the matching A100 Slurm launcher. `automatic_selector` is registered

@@ -13,13 +13,30 @@ void gi_close_context(GiContext *);
 // the serial verification path, 0 uses the available CPU budget (affinity/Slurm/environment limits). Results are
 // bitwise identical for every count; GPU backends ignore it. Returns 0 on error.
 int gi_set_threads(GiContext *, int threads);
-// Selector v2 calibrates one arithmetic mode on uniform and compact clusters,
+// Selector v3 calibrates one arithmetic mode on uniform and compact clusters,
 // at 200/2k/20k sites (CPU) and through 200k (GPU), and four target densities
 // 4/64/1024/16384 (capped at 0.75*n). Calibration cost is hardware-dependent.
 // The default automatic context uses compensated FP32 (mode 1). gi_build uses
 // the context mode; gi_build_sum must match it. Explicit contexts are unchanged.
 // Indices retain context state after gi_close_context.
 enum { GI_BACKEND_ONE=0, GI_BACKEND_ALL=1, GI_BACKEND_GPU=2, GI_PROBE_VALUES=24, GI_SELECTOR_PROBE_VALUES=48 };
+// Device initialization and calibration are lazy. <=256 sites always use CPU;
+// initially <=2k sites with fewer than 64 expected queries also skip probes.
+// These are conservative bootstrap policy thresholds, not measured crossovers.
+// Stage 1 measures
+// 200/2k at k=4/64; stage 2 fills the denser cells and extends through 200k.
+// Profiles are reused only in this loaded
+// library/process, keyed by mode, GPU identity/runtime and CPU budget/affinity.
+// No disk profiles are loaded automatically. Cache holds at most 24 profiles.
+typedef struct GiCalibrationStats {
+    double total_seconds, data_seconds, host_build_seconds, gpu_build_seconds;
+    double query_seconds[3];
+    uint64_t query_calls[3], host_indexes, gpu_indexes, skipped_density_cells;
+    int stage, cache_hit;
+} GiCalibrationStats;
+int gi_calibrate(GiContext *, int stage); // explicit bootstrap (1) or full (2)
+int gi_calibration_stats(GiContext *, GiCalibrationStats *);
+void gi_clear_calibration_cache(void); // does not invalidate existing contexts
 GiContext *gi_context_auto(void);
 GiContext *gi_context_auto_mode(int mode); // 0 FP32, 1 compensated, 2 integer
 const char *gi_selector_version(void);

@@ -1,3 +1,7 @@
+> Current implementation: selector v3 now uses staged, lazy calibration and a
+> process-local validated profile cache. See [calibration design and results](CALIBRATION.md).
+> The v2 measurements below are retained as the historical baseline.
+
 # Selector v2 audit and cross-machine experiment
 
 The selector changes execution backend, not the statistic, neighborhoods or

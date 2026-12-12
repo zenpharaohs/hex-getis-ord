@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include <string>
 #include <random>
 #include <vector>
 
@@ -14,8 +16,67 @@ static const char* name(int b) {
 }
 
 int main() {
+    gi_clear_calibration_cache();
     GiContext* aut = gi_context_auto();
     if (!aut) { std::fprintf(stderr, "%s\n", gi_error()); return 1; }
+    GiCalibrationStats fresh{};
+    assert(gi_calibration_stats(aut,&fresh) && fresh.stage==0 && fresh.total_seconds==0);
+    { // Tiny workloads pay no synthetic calibration, even with a reuse hint.
+        double xy[]={0,0,1,0,0,1,1,1},v[]={1,2,4,8},z[4]; int counts[4];
+        auto *a=gi_build(aut,xy,v,4,1,1,nullptr); assert(a);
+        assert(gi_set_expected_queries(a,1000000));
+        assert(gi_score(a,.1,counts,z) && gi_last_backend(a)==GI_BACKEND_ONE);
+        assert(gi_calibration_stats(aut,&fresh) && fresh.stage==0 && fresh.query_calls[0]==0);
+        gi_free(a);
+    }
+    { // A few 2k queries also avoid paying for device initialization/probes.
+        std::vector<double> xy(4000),v(2000,1),z(2000); std::vector<int> c(2000);
+        for(int i=0;i<2000;++i) { xy[2*i]=i%50; xy[2*i+1]=i/50; v[i]=i%31; }
+        auto *a=gi_build(aut,xy.data(),v.data(),2000,1,1,nullptr); assert(a);
+        assert(gi_set_expected_queries(a,6) && gi_score(a,.1,c.data(),z.data()));
+        assert(gi_last_backend(a)==GI_BACKEND_ONE);
+        assert(gi_calibration_stats(aut,&fresh) && fresh.stage==0 && fresh.query_calls[0]==0);
+        gi_free(a);
+    }
+    assert(!gi_calibrate(aut,0) && !gi_calibrate(aut,3));
+    assert(gi_calibrate(aut,1));
+    assert(gi_calibration_stats(aut,&fresh) && fresh.stage==1);
+    assert(fresh.host_indexes==4 && fresh.skipped_density_cells==0);
+    assert(fresh.query_calls[0]==32 && fresh.query_calls[1]==32);
+    auto *cached=gi_context_auto(); assert(cached);
+    GiCalibrationStats hit{};
+    assert(gi_calibration_stats(cached,&hit) && hit.stage==0 && !hit.cache_hit);
+    assert(gi_calibrate(cached,1));
+    assert(gi_calibration_stats(cached,&hit) && hit.stage==1 && hit.cache_hit && hit.total_seconds==0);
+    double before[48],after[48];
+    assert(gi_selector_probe(aut,before) && gi_selector_probe(cached,after));
+    for(int i=0;i<48;++i) assert(before[i]==after[i] || (std::isnan(before[i]) && std::isnan(after[i])));
+    gi_close_context(cached);
+    { // CPU allocation changes must not reuse timings from the original budget.
+        const char *old=std::getenv("HX_RADIUS_MAX_THREADS");
+        std::string saved=old ? old : "";
+#ifdef _WIN32
+        _putenv_s("HX_RADIUS_MAX_THREADS","1");
+#else
+        setenv("HX_RADIUS_MAX_THREADS","1",1);
+#endif
+        auto *limited=gi_context_auto(); assert(limited);
+        assert(gi_calibrate(limited,1) && gi_calibration_stats(limited,&hit));
+        // A pre-existing single-thread allocation has the same effective key.
+        if(fresh.query_calls[1] && !saved.empty() && saved!="1") assert(!hit.cache_hit);
+        gi_close_context(limited);
+#ifdef _WIN32
+        _putenv_s("HX_RADIUS_MAX_THREADS",saved.c_str());
+#else
+        if(old) setenv("HX_RADIUS_MAX_THREADS",saved.c_str(),1); else unsetenv("HX_RADIUS_MAX_THREADS");
+#endif
+    }
+
+    auto *other_mode=gi_context_auto_mode(2); assert(other_mode);
+    assert(gi_calibration_stats(other_mode,&hit) && hit.stage==0 && !hit.cache_hit);
+    gi_close_context(other_mode);
+    assert(gi_calibrate(aut,2));
+    assert(gi_calibration_stats(aut,&fresh) && fresh.stage==2 && fresh.host_indexes==10);
     GiContext* ref = gi_context(1);
     assert(ref);
     double probe[GI_SELECTOR_PROBE_VALUES];

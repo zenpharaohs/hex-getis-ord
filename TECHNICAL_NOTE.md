@@ -119,7 +119,8 @@ equal rates. No basemap, private geometry or patient records are needed.
 Reproduction and MacBook commands are in the example README. Those commands
 check the same analytic radius graph/counts/scores and report build/query times.
 Large-n Metal and parallel-host measurements are now in `bench/results/2026-12-11`;
-the portable selector v2 laptop audit is in [the selector report](bench/SELECTOR_AUDIT.md).
+the historical selector v2 laptop audit is in [the selector report](bench/SELECTOR_AUDIT.md).
+Selector v3 adds [lazy, staged calibration and validated process-local profile reuse](bench/CALIBRATION.md); query and calibration costs are measured separately.
 The current Metal adapter has no resident CSR permutation-generator API, so a
 Metal million-permutation result remains a separate future benchmark, not an
 assumed extension of the CUDA measurements.
