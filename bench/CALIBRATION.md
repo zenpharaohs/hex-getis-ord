@@ -81,3 +81,54 @@ cold-process comparison.
 On the Mac, build the Metal radius library using the existing build workflow,
 then run both Python scripts with `--library <path-to-libgistar.dylib>` and unique
 `--out` directories. Metal and A100 measurements remain separate hardware results.
+
+## Laptop CUDA measurements, 12 December 2026
+
+Native and benchmark sources used for these reports are recoverable in
+implementation commit `571783d271fe571f3475a7338d266edca06b0937`.
+The reports record the pre-commit working tree plus source/binary SHA-256 hashes;
+the query inspector's legacy setup-label wording was subsequently clarified.
+Hardware: RTX 500 Ada laptop, 4 GiB, driver 597.13, CUDA 13.2 build, 22 logical
+CPUs. Reports:
+[query/oracle audit](results/2026-12-12/selector_calibration_v3_cuda_laptop.json)
+and [calibration phases/cache/control](results/2026-12-12/calibration_v3_cuda_laptop.json).
+
+All 11 native/CUDA tests and both inspector unit tests passed. All 30 query cases
+passed: forced and automatic counts agreed, scores agreed within the audit's
+stated tolerance, maximum sampled FP64 score error 8.553e-10. The allocation/mode
+cache checks and lazy CPU-only query tests also passed. The query audit stayed
+at bootstrap stage; full-profile refinement was tested separately.
+
+| Measurement | Observed cost |
+|---|---:|
+| Automatic context, query audit (host-only initialization) | 0.626 ms |
+| Bootstrap probes, query audit | 180.848 ms |
+| Bootstrap probes, isolated phase audit | 205.780 ms |
+| First explicit bootstrap including initially cold GPU runtime | 1.083 s |
+| Same-process cached bootstrap, context + lookup | 0.140 ms |
+| Refinement of cached bootstrap to full | 15.763 s |
+| Same-process cached full, context + lookup | 2.241 ms |
+| Cold-profile full calibration, GPU runtime already warm | 16.451 s |
+| Preserved v2 eager context control, GPU runtime already warm | 16.073 s |
+
+These are observed runs, not confidence intervals or stable latency guarantees.
+The old approximately five-second laptop measurement is historical; the v2
+control above is the comparison taken in this session. Full calibration is
+still expensive. The principal benefit is avoiding unnecessary calibration and
+reusing profiles, not accelerating all full-grid cells. In the full-profile
+control, serial query probes consumed 11.679 s, parallel queries 2.073 s, GPU
+queries 1.842 s, preparation/sorting 0.467 s, CPU builds 0.030 s and GPU builds
+0.332 s. Query probes dominate; sorting is not the main remaining target.
+
+Skipping bootstrap on short 2,000-site sequences added approximately 22–60 ms
+versus the fastest forced sequence, while avoiding about 181 ms of probes and
+potential device startup. That is useful for isolated short jobs, but applications
+running many such examples should explicitly warm a reusable context/profile or
+supply their actual expected-query hint. This threshold is intentionally
+conservative and needs A100/Metal audit results before any hardware-wide claim.
+The first 20,000-site automatic query paid its lazy bootstrap inside the measured
+query (about 199 ms); subsequent large cases reused it. Moving work out of context
+creation does not make it disappear from complete application cost.
+
+The query and calibration reports share the same native library SHA-256. No new
+A100 or Metal timing is claimed by these laptop results.

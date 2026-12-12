@@ -1,0 +1,238 @@
+{
+  "status": "passed",
+  "synthetic_only": true,
+  "system": "Windows-11-10.0.26300-SP0",
+  "library_sha256": "36adcc3a11aeb287045e749f5f6859a7db28263b4a72341fe09beb9864e8f9f7",
+  "source_sha256": {
+    "metal/adapter.cpp": "ebfe0d5f3ce612aa24e75e8c512f6ab2ab346f63e65c6679fffb9d104c3eac22",
+    "metal/gistar.h": "2d786372d056cccad5f08541464553c6c83cec3b88df2b8be64c9fe8977dd9f4",
+    "bench/calibration_audit.py": "a9297465665521d9eaeac83417b030e5dbff87eaf11767de4930a42653e626f9",
+    "third_party/hexcore/native/radius/thread_budget.h": "4dd026c35598242f99bcafb006950bd3f98c701b490802af99ca1d7151f6c0ad",
+    "third_party/hexcore/native/radius/radius_cuda.cu": "b5791bcd2bdc6ace11952a6c35ce88ba97b501748dab43129af97b7bddc527f1",
+    "third_party/hexcore/native/radius/radius.mm": "767ba14b30161493feca641218b881f11e3063e79fc04484d727cbaa7f3f76aa"
+  },
+  "git_commit": "bf638198b0c4969a24e7121854d01b81ba6920cb",
+  "git_status": " M README.md\n M TECHNICAL_NOTE.md\n M bench/SELECTOR_AUDIT.md\n M bench/run_selector.sbatch\n M bench/selector_audit.py\n M metal/adapter.cpp\n M metal/gistar.h\n M tests/check_auto.cpp\n M third_party/hexcore\n?? bench/CALIBRATION.md\n?? bench/calibration_audit.py\n",
+  "cpu_limit": null,
+  "runs": [
+    {
+      "label": "fresh_bootstrap",
+      "context_seconds": 6.569999095518142e-05,
+      "calibrate_seconds": 1.0826667999936035,
+      "before": {
+        "total_seconds": 0.0,
+        "data_seconds": 0.0,
+        "host_build_seconds": 0.0,
+        "gpu_build_seconds": 0.0,
+        "query_seconds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "query_calls": [
+          0,
+          0,
+          0
+        ],
+        "host_indexes": 0,
+        "gpu_indexes": 0,
+        "skipped_density_cells": 0,
+        "stage": 0,
+        "cache_hit": 0
+      },
+      "after": {
+        "total_seconds": 0.2057804,
+        "data_seconds": 0.0047931,
+        "host_build_seconds": 0.0052337,
+        "gpu_build_seconds": 0.0074823,
+        "query_seconds": [
+          0.1019674,
+          0.0672701,
+          0.016738899999999998
+        ],
+        "query_calls": [
+          32,
+          32,
+          32
+        ],
+        "host_indexes": 4,
+        "gpu_indexes": 4,
+        "skipped_density_cells": 0,
+        "stage": 1,
+        "cache_hit": 0
+      }
+    },
+    {
+      "label": "cached_bootstrap",
+      "context_seconds": 1.7600003047846258e-05,
+      "calibrate_seconds": 0.00012260000221431255,
+      "before": {
+        "total_seconds": 0.0,
+        "data_seconds": 0.0,
+        "host_build_seconds": 0.0,
+        "gpu_build_seconds": 0.0,
+        "query_seconds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "query_calls": [
+          0,
+          0,
+          0
+        ],
+        "host_indexes": 0,
+        "gpu_indexes": 0,
+        "skipped_density_cells": 0,
+        "stage": 0,
+        "cache_hit": 0
+      },
+      "after": {
+        "total_seconds": 0.0,
+        "data_seconds": 0.0,
+        "host_build_seconds": 0.0,
+        "gpu_build_seconds": 0.0,
+        "query_seconds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "query_calls": [
+          0,
+          0,
+          0
+        ],
+        "host_indexes": 0,
+        "gpu_indexes": 0,
+        "skipped_density_cells": 0,
+        "stage": 1,
+        "cache_hit": 1
+      }
+    },
+    {
+      "label": "refinement",
+      "context_seconds": 8.38999985717237e-05,
+      "calibrate_seconds": 15.763295000011567,
+      "before": {
+        "total_seconds": 0.0,
+        "data_seconds": 0.0,
+        "host_build_seconds": 0.0,
+        "gpu_build_seconds": 0.0,
+        "query_seconds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "query_calls": [
+          0,
+          0,
+          0
+        ],
+        "host_indexes": 0,
+        "gpu_indexes": 0,
+        "skipped_density_cells": 0,
+        "stage": 0,
+        "cache_hit": 0
+      },
+      "after": {
+        "total_seconds": 15.7632031,
+        "data_seconds": 0.46044679999999993,
+        "host_build_seconds": 0.0317774,
+        "gpu_build_seconds": 0.2861384,
+        "query_seconds": [
+          11.148662499999997,
+          1.9407876999999998,
+          1.8667361000000005
+        ],
+        "query_calls": [
+          84,
+          84,
+          132
+        ],
+        "host_indexes": 6,
+        "gpu_indexes": 8,
+        "skipped_density_cells": 2,
+        "stage": 2,
+        "cache_hit": 1
+      }
+    },
+    {
+      "label": "cached_full",
+      "context_seconds": 0.0021367000008467585,
+      "calibrate_seconds": 0.00010399999155197293,
+      "before": {
+        "total_seconds": 0.0,
+        "data_seconds": 0.0,
+        "host_build_seconds": 0.0,
+        "gpu_build_seconds": 0.0,
+        "query_seconds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "query_calls": [
+          0,
+          0,
+          0
+        ],
+        "host_indexes": 0,
+        "gpu_indexes": 0,
+        "skipped_density_cells": 0,
+        "stage": 0,
+        "cache_hit": 0
+      },
+      "after": {
+        "total_seconds": 0.0,
+        "data_seconds": 0.0,
+        "host_build_seconds": 0.0,
+        "gpu_build_seconds": 0.0,
+        "query_seconds": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "query_calls": [
+          0,
+          0,
+          0
+        ],
+        "host_indexes": 0,
+        "gpu_indexes": 0,
+        "skipped_density_cells": 0,
+        "stage": 2,
+        "cache_hit": 1
+      }
+    }
+  ],
+  "selector_version": "radius-selector-v3-staged-process-cache",
+  "cold_full": {
+    "context_seconds": 5.299999611452222e-05,
+    "calibrate_seconds": 16.450778099999297,
+    "stats": {
+      "total_seconds": 16.4506375,
+      "data_seconds": 0.46674170000000004,
+      "host_build_seconds": 0.030449499999999997,
+      "gpu_build_seconds": 0.3324331,
+      "query_seconds": [
+        11.678915,
+        2.0729774,
+        1.8423857
+      ],
+      "query_calls": [
+        132,
+        132,
+        180
+      ],
+      "host_indexes": 6,
+      "gpu_indexes": 8,
+      "skipped_density_cells": 2,
+      "stage": 2,
+      "cache_hit": 0
+    }
+  },
+  "reference_eager": {
+    "context_seconds": 16.072930199996335,
+    "selector_version": "radius-selector-v2-mode-layout-cold-density",
+    "library_sha256": "9a7550b63e7e4ed08af1943bd4799f1681ee28bef968d5aff877a6c666bc08b1"
+  }
+}

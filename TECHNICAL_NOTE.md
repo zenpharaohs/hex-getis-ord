@@ -124,3 +124,11 @@ Selector v3 adds [lazy, staged calibration and validated process-local profile r
 The current Metal adapter has no resident CSR permutation-generator API, so a
 Metal million-permutation result remains a separate future benchmark, not an
 assumed extension of the CUDA measurements.
+
+
+The radius selector now uses [lazy, staged calibration and a process-local
+profile cache](bench/CALIBRATION.md). The report separates device startup,
+probe phases, cache reuse and query costs, and includes the laptop CUDA results.
+The full probe grid remains expensive; small jobs avoid it, and large/repeated
+workloads can explicitly calibrate or trigger refinement. This selection policy
+does not alter Gi* scores, null generation or the clinical correction families.

@@ -1,0 +1,5541 @@
+{
+  "status": "passed",
+  "synthetic_only": true,
+  "settings": {
+    "inspect": null,
+    "library": "work/cuda-dev/getis-calibration-build/gistar.dll",
+    "out": "work/selector-calibration-laptop-final",
+    "sizes": [
+      49,
+      200,
+      2000,
+      20000,
+      100000
+    ],
+    "radii": [
+      0.025,
+      0.12
+    ],
+    "layouts": [
+      "uniform",
+      "clustered",
+      "corridor"
+    ],
+    "mode": 1,
+    "trials": 5,
+    "sample": 64,
+    "workers": 8
+  },
+  "hardware": {
+    "system": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "logical_cpus": 22,
+    "affinity_cpus": null,
+    "slurm_cpus_per_task": null,
+    "host_thread_limit": null,
+    "nvidia": "NVIDIA RTX 500 Ada Generation Laptop GPU, GPU-b4f8b74d-6429-33e5-3491-4366b464903d, 597.13, 4094 MiB"
+  },
+  "selector_version": "radius-selector-v3-staged-process-cache",
+  "library_sha256": "36adcc3a11aeb287045e749f5f6859a7db28263b4a72341fe09beb9864e8f9f7",
+  "started_utc": "2026-12-12T14:38:14.365993+00:00",
+  "context_seconds": {
+    "serial": 0.0007859000033931807,
+    "parallel": 0.00034579999919515103,
+    "gpu": 0.19306000000506174,
+    "auto": 0.0006261999951675534
+  },
+  "cases": [
+    {
+      "layout": "uniform",
+      "n": 49,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006041000015102327,
+          "first_query_seconds": 0.0001866000093286857,
+          "median_query_seconds": 0.00010180000390391797,
+          "query_seconds": [
+            0.0001866000093286857,
+            0.00022119999630376697,
+            0.00010180000390391797,
+            0.00013089999265503138,
+            9.040000441018492e-05,
+            7.609999738633633e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.001411100005498156,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0005646999925374985,
+          "first_query_seconds": 0.00020759999461006373,
+          "median_query_seconds": 0.00010810000821948051,
+          "query_seconds": [
+            0.00020759999461006373,
+            0.00011749999248422682,
+            0.00010810000821948051,
+            8.880000677891076e-05,
+            0.00011239999730605632,
+            7.939999341033399e-05
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0012784999853465706,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0007772999961161986,
+          "first_query_seconds": 0.00035879999632015824,
+          "median_query_seconds": 0.00022440000611823052,
+          "query_seconds": [
+            0.00035879999632015824,
+            0.00022440000611823052,
+            0.0002893999917432666,
+            0.00020989999757148325,
+            0.00020509999012574553,
+            0.0004025999951409176
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0024674999731360003,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 9.190000128000975e-05,
+          "first_query_seconds": 0.0005575999966822565,
+          "median_query_seconds": 0.00010770000517368317,
+          "query_seconds": [
+            0.0005575999966822565,
+            0.0001677000109339133,
+            0.00010770000517368317,
+            0.00012209999840706587,
+            8.930001058615744e-05,
+            8.019999950192869e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0012165000225650147,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 9.359999967273325e-05,
+          "first_query_seconds": 0.0006055999983800575,
+          "median_query_seconds": 9.139999747276306e-05,
+          "query_seconds": [
+            0.0006055999983800575,
+            0.0001438999897800386,
+            9.139999747276306e-05,
+            9.420000424142927e-05,
+            8.600000001024455e-05,
+            7.909999112598598e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0011937999806832522,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 3.552713678800501e-15,
+      "fp64_sites_checked": 49
+    },
+    {
+      "layout": "uniform",
+      "n": 49,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.00037140000495128334,
+          "first_query_seconds": 0.00014379998901858926,
+          "median_query_seconds": 8.55999969644472e-05,
+          "query_seconds": [
+            0.00014379998901858926,
+            0.00011749999248422682,
+            8.329999400302768e-05,
+            0.00011740000627469271,
+            8.55999969644472e-05,
+            8.369999704882503e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.001002699980745092,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0006699000077787787,
+          "first_query_seconds": 0.00017349999689031392,
+          "median_query_seconds": 0.00010239999392069876,
+          "query_seconds": [
+            0.00017349999689031392,
+            0.00013929999840911478,
+            0.00010239999392069876,
+            0.00013210000179242343,
+            8.430000161752105e-05,
+            8.030000026337802e-05
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0013818000006722286,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0008804999961284921,
+          "first_query_seconds": 0.0002410000015515834,
+          "median_query_seconds": 0.00018940000154543668,
+          "query_seconds": [
+            0.0002410000015515834,
+            0.000221800000872463,
+            0.00022729999909643084,
+            0.00018940000154543668,
+            0.00018780000391416252,
+            0.00016830000095069408
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0021161000040592626,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.00012029999925289303,
+          "first_query_seconds": 0.0006215000030351803,
+          "median_query_seconds": 0.00010580000525806099,
+          "query_seconds": [
+            0.0006215000030351803,
+            0.0001568000006955117,
+            0.00010580000525806099,
+            0.00012250000145286322,
+            9.309999586548656e-05,
+            8.490000618621707e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0013049000117462128,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 6.999999459367245e-05,
+          "first_query_seconds": 0.00041930000588763505,
+          "median_query_seconds": 7.049999840091914e-05,
+          "query_seconds": [
+            0.00041930000588763505,
+            0.00012739999510813504,
+            0.00010630000906530768,
+            7.049999840091914e-05,
+            6.649999704677612e-05,
+            6.669999856967479e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0009266999986721203,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 7.771561172376096e-15,
+      "fp64_sites_checked": 49
+    },
+    {
+      "layout": "clustered",
+      "n": 49,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.000505499992868863,
+          "first_query_seconds": 0.00021389999892562628,
+          "median_query_seconds": 0.00010699999984353781,
+          "query_seconds": [
+            0.00021389999892562628,
+            0.00011320000339765102,
+            9.73999995039776e-05,
+            0.00010699999984353781,
+            0.00011359999189153314,
+            7.729999197181314e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.001227899978403002,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0015989999956218526,
+          "first_query_seconds": 0.00019779999274760485,
+          "median_query_seconds": 9.299999510403723e-05,
+          "query_seconds": [
+            0.00019779999274760485,
+            0.0001306000049225986,
+            9.299999510403723e-05,
+            9.40000027185306e-05,
+            7.360000745393336e-05,
+            7.360000745393336e-05
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0022616000060224906,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.000822000001790002,
+          "first_query_seconds": 0.0002776000037556514,
+          "median_query_seconds": 0.00020920000679325312,
+          "query_seconds": [
+            0.0002776000037556514,
+            0.00046070000098552555,
+            0.0002170000079786405,
+            0.00020920000679325312,
+            0.00020209999638609588,
+            0.00015209999401122332
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0023407000117003918,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 7.88000033935532e-05,
+          "first_query_seconds": 0.00032300000020768493,
+          "median_query_seconds": 8.480000542476773e-05,
+          "query_seconds": [
+            0.00032300000020768493,
+            0.00013120000949129462,
+            9.09000082174316e-05,
+            7.730000652372837e-05,
+            7.420001202262938e-05,
+            8.480000542476773e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0008602000452810898,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00010099999781232327,
+          "first_query_seconds": 0.0005022999976063147,
+          "median_query_seconds": 9.929999941959977e-05,
+          "query_seconds": [
+            0.0005022999976063147,
+            0.00014069999451749027,
+            0.00010060000931844115,
+            8.44999885885045e-05,
+            9.929999941959977e-05,
+            6.779999239370227e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.001096199979656376,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 5.773159728050814e-15,
+      "fp64_sites_checked": 49
+    },
+    {
+      "layout": "clustered",
+      "n": 49,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006969000096432865,
+          "first_query_seconds": 0.00018619999173097312,
+          "median_query_seconds": 9.289999434258789e-05,
+          "query_seconds": [
+            0.00018619999173097312,
+            0.00023079999664332718,
+            9.929999941959977e-05,
+            9.289999434258789e-05,
+            8.140000863932073e-05,
+            7.680000271648169e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0014643000031355768,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0006965999928070232,
+          "first_query_seconds": 0.00017389999993611127,
+          "median_query_seconds": 8.450000314041972e-05,
+          "query_seconds": [
+            0.00017389999993611127,
+            0.00015409999468829483,
+            9.640000644139946e-05,
+            8.450000314041972e-05,
+            8.060000254772604e-05,
+            8.13999940874055e-05
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.00136749999364838,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0009942000033333898,
+          "first_query_seconds": 0.00026200000138487667,
+          "median_query_seconds": 0.00020989999757148325,
+          "query_seconds": [
+            0.00026200000138487667,
+            0.00023799999326001853,
+            0.00020989999757148325,
+            0.00016759999562054873,
+            0.000219000008655712,
+            0.00018770000315271318
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.002278400002978742,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.00011310000263620168,
+          "first_query_seconds": 0.000541199988219887,
+          "median_query_seconds": 0.00010659999679774046,
+          "query_seconds": [
+            0.000541199988219887,
+            0.00013770000077784061,
+            0.00010659999679774046,
+            0.0001066999975591898,
+            9.379998664371669e-05,
+            8.6499989265576e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0011855999619001523,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 8.969999908003956e-05,
+          "first_query_seconds": 0.0005387999990489334,
+          "median_query_seconds": 9.17000143090263e-05,
+          "query_seconds": [
+            0.0005387999990489334,
+            0.0001416000013705343,
+            0.00010859999747481197,
+            9.17000143090263e-05,
+            8.16000101622194e-05,
+            7.88000033935532e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0011308000248391181,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 8.43769498715119e-15,
+      "fp64_sites_checked": 49
+    },
+    {
+      "layout": "corridor",
+      "n": 49,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0005533999938052148,
+          "first_query_seconds": 0.0001669999910518527,
+          "median_query_seconds": 8.3099992480129e-05,
+          "query_seconds": [
+            0.0001669999910518527,
+            0.00012229999992996454,
+            8.910000906325877e-05,
+            8.3099992480129e-05,
+            7.759999425616115e-05,
+            7.280000136233866e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0011652999819489196,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0006205000099726021,
+          "first_query_seconds": 0.00016650000179652125,
+          "median_query_seconds": 0.00010629999451339245,
+          "query_seconds": [
+            0.00016650000179652125,
+            0.00011300000187475234,
+            0.00011159999121446162,
+            7.490000280085951e-05,
+            0.00010629999451339245,
+            7.46000005165115e-05
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0012674000026891008,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0006216000037966296,
+          "first_query_seconds": 0.0002638000005390495,
+          "median_query_seconds": 0.000222100003156811,
+          "query_seconds": [
+            0.0002638000005390495,
+            0.00021189999824855477,
+            0.0002226999931735918,
+            0.000222100003156811,
+            0.00022250000620260835,
+            0.00017120000848080963
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0019358000135980546,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 8.770001295488328e-05,
+          "first_query_seconds": 0.0005549000052269548,
+          "median_query_seconds": 8.320000779349357e-05,
+          "query_seconds": [
+            0.0005549000052269548,
+            0.0001320000010309741,
+            8.320000779349357e-05,
+            9.059999138116837e-05,
+            7.009999535512179e-05,
+            6.829999620094895e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0010868000099435449,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00010299999848939478,
+          "first_query_seconds": 0.0006668999994872138,
+          "median_query_seconds": 9.719999798107892e-05,
+          "query_seconds": [
+            0.0006668999994872138,
+            0.00013840000610798597,
+            9.719999798107892e-05,
+            7.82000133767724e-05,
+            0.00013339999713934958,
+            9.410000347997993e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0013112000160617754,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 7.549516567451064e-15,
+      "fp64_sites_checked": 49
+    },
+    {
+      "layout": "corridor",
+      "n": 49,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006400999991456047,
+          "first_query_seconds": 0.00018350000027567148,
+          "median_query_seconds": 0.0001109000004362315,
+          "query_seconds": [
+            0.00018350000027567148,
+            0.00014930000179447234,
+            0.00010430000838823617,
+            8.549999620299786e-05,
+            0.00015400000847876072,
+            0.0001109000004362315
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0014276000147219747,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0005118999979458749,
+          "first_query_seconds": 0.00017919999663718045,
+          "median_query_seconds": 7.480000203941017e-05,
+          "query_seconds": [
+            0.00017919999663718045,
+            9.450000652577728e-05,
+            7.780001033097506e-05,
+            7.480000203941017e-05,
+            6.969999230932444e-05,
+            7.409999670926481e-05
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0010820000024978071,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0005959999980404973,
+          "first_query_seconds": 0.0002998999989358708,
+          "median_query_seconds": 0.00019469999824650586,
+          "query_seconds": [
+            0.0002998999989358708,
+            0.0002665999927558005,
+            0.00020289998792577535,
+            0.00019099999917671084,
+            0.00019469999824650586,
+            0.0001824999926611781
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0019335999677423388,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 8.089999028015882e-05,
+          "first_query_seconds": 0.0005184999899938703,
+          "median_query_seconds": 9.269999281968921e-05,
+          "query_seconds": [
+            0.0005184999899938703,
+            0.00014000000373926014,
+            0.0002032000047620386,
+            9.269999281968921e-05,
+            8.13999940874055e-05,
+            8.179999713320285e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0011984999728156254,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 9.370000043418258e-05,
+          "first_query_seconds": 0.000513400009367615,
+          "median_query_seconds": 9.339999814983457e-05,
+          "query_seconds": [
+            0.000513400009367615,
+            0.00012889999197795987,
+            9.339999814983457e-05,
+            8.420000085607171e-05,
+            9.43000050028786e-05,
+            8.230000094044954e-05
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0010902000067289919,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.1546319456101628e-14,
+      "fp64_sites_checked": 49
+    },
+    {
+      "layout": "uniform",
+      "n": 200,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006559999892488122,
+          "first_query_seconds": 0.00036980000732000917,
+          "median_query_seconds": 0.00027880001289304346,
+          "query_seconds": [
+            0.00036980000732000917,
+            0.00029350000841077417,
+            0.00027880001289304346,
+            0.00024729999131523073,
+            0.00024399999529123306,
+            0.000635899996268563
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0027253000007476658,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0006831000064266846,
+          "first_query_seconds": 0.00027400000544730574,
+          "median_query_seconds": 0.0002403999969828874,
+          "query_seconds": [
+            0.00027400000544730574,
+            0.0002403999969828874,
+            0.00025270000332966447,
+            0.00027310001314617693,
+            0.0001939000067068264,
+            0.00019159998919349164
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.002108800021233037,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0016279999981634319,
+          "first_query_seconds": 0.0010334999969927594,
+          "median_query_seconds": 0.00023770000552758574,
+          "query_seconds": [
+            0.0010334999969927594,
+            0.0002673999988473952,
+            0.00023370000417344272,
+            0.0002582000015536323,
+            0.00022500001068692654,
+            0.00023770000552758574
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.003883500015945174,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.00010689999908208847,
+          "first_query_seconds": 0.000843599991640076,
+          "median_query_seconds": 0.0002646999928401783,
+          "query_seconds": [
+            0.000843599991640076,
+            0.0003217000048607588,
+            0.00028249999741092324,
+            0.00025269998877774924,
+            0.0002455000067129731,
+            0.0002646999928401783
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002317599981324747,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 8.89999937498942e-05,
+          "first_query_seconds": 0.0009266999986721203,
+          "median_query_seconds": 0.0002905000001192093,
+          "query_seconds": [
+            0.0009266999986721203,
+            0.00032559999090153724,
+            0.0002905000001192093,
+            0.0002832000027410686,
+            0.00024229999689850956,
+            0.0003031999949598685
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0024604999780422077,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 3.552713678800501e-15,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 200,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006206999969435856,
+          "first_query_seconds": 0.00048099999548867345,
+          "median_query_seconds": 0.00034079999022651464,
+          "query_seconds": [
+            0.00048099999548867345,
+            0.0004726999904960394,
+            0.00039149999793153256,
+            0.00034079999022651464,
+            0.00031019999005366117,
+            0.00026300000899937004
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002879899970139377,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0009836999961407855,
+          "first_query_seconds": 0.0005059999966761097,
+          "median_query_seconds": 0.0004186000005574897,
+          "query_seconds": [
+            0.0005059999966761097,
+            0.00041989999590441585,
+            0.0003724999987753108,
+            0.00046859998838044703,
+            0.0004186000005574897,
+            0.00036609999369829893
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0035353999701328576,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0013329999928828329,
+          "first_query_seconds": 0.0006237999914446846,
+          "median_query_seconds": 0.00028589999419637024,
+          "query_seconds": [
+            0.0006237999914446846,
+            0.00028589999419637024,
+            0.00019950000569224358,
+            0.00020209999638609588,
+            0.00029939999512862414,
+            0.00032580000697635114
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0032694999827072024,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 8.81000014487654e-05,
+          "first_query_seconds": 0.0009454999963054433,
+          "median_query_seconds": 0.0003760999970836565,
+          "query_seconds": [
+            0.0009454999963054433,
+            0.00047759999870322645,
+            0.00041310000233352184,
+            0.00036869999894406646,
+            0.0003760999970836565,
+            0.00034779999987222254
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0030168999946909025,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0001016999885905534,
+          "first_query_seconds": 0.0011915999930351973,
+          "median_query_seconds": 0.0003831999929388985,
+          "query_seconds": [
+            0.0011915999930351973,
+            0.00047089999134186655,
+            0.00039929999911691993,
+            0.0003831999929388985,
+            0.00028500000189524144,
+            0.00026760000037029386
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.003099299967288971,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 2.6645352591003757e-14,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 200,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006922000029589981,
+          "first_query_seconds": 0.00046209999709390104,
+          "median_query_seconds": 0.00024730000586714596,
+          "query_seconds": [
+            0.00046209999709390104,
+            0.00023749998945277184,
+            0.00021090000518597662,
+            0.00047089999134186655,
+            0.0002648000081535429,
+            0.00024730000586714596
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002585700000054203,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0007221999985631555,
+          "first_query_seconds": 0.00031829999352339655,
+          "median_query_seconds": 0.00021630000264849514,
+          "query_seconds": [
+            0.00031829999352339655,
+            0.00024369999300688505,
+            0.0002584999892860651,
+            0.00021630000264849514,
+            0.0002040999970631674,
+            0.0002069000038318336
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.0021699999779229984,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0012222999939695,
+          "first_query_seconds": 0.0005174999969312921,
+          "median_query_seconds": 0.00028310000197961926,
+          "query_seconds": [
+            0.0005174999969312921,
+            0.0002921999985119328,
+            0.00030520001018885523,
+            0.00028310000197961926,
+            0.00022249999165069312,
+            0.00020730000687763095
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0030501000001095235,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 7.270000060088933e-05,
+          "first_query_seconds": 0.0009400999988429248,
+          "median_query_seconds": 0.00023489999875891954,
+          "query_seconds": [
+            0.0009400999988429248,
+            0.00029070000164210796,
+            0.00025370001094415784,
+            0.00023489999875891954,
+            0.00021810000180266798,
+            0.00017800000205170363
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002188200014643371,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00012409999908413738,
+          "first_query_seconds": 0.0007915000023785979,
+          "median_query_seconds": 0.00023099999816622585,
+          "query_seconds": [
+            0.0007915000023785979,
+            0.00032980000833049417,
+            0.0002359000063734129,
+            0.00023019999207463115,
+            0.0002192999963881448,
+            0.00023099999816622585
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002161800002795644,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 6.217248937900877e-15,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 200,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006003000016789883,
+          "first_query_seconds": 0.00035089999437332153,
+          "median_query_seconds": 0.00024310000299010426,
+          "query_seconds": [
+            0.00035089999437332153,
+            0.00031350000062957406,
+            0.0002806999982567504,
+            0.00024310000299010426,
+            0.00024110000231303275,
+            0.00022420000459533185
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002253800004837103,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0007197000086307526,
+          "first_query_seconds": 0.00035180000122636557,
+          "median_query_seconds": 0.000251900011789985,
+          "query_seconds": [
+            0.00035180000122636557,
+            0.00030669999250676483,
+            0.00026119999529328197,
+            0.000251900011789985,
+            0.00023459999647457153,
+            0.0002294000005349517
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.002355300006456673,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0014678000006824732,
+          "first_query_seconds": 0.000742600008379668,
+          "median_query_seconds": 0.0002499000111129135,
+          "query_seconds": [
+            0.000742600008379668,
+            0.00042409999878145754,
+            0.0002806999982567504,
+            0.00024340000527445227,
+            0.0002499000111129135,
+            0.00018010000349022448
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0035886000259779394,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.00010520000068936497,
+          "first_query_seconds": 0.0010418000019853935,
+          "median_query_seconds": 0.00022390000231098384,
+          "query_seconds": [
+            0.0010418000019853935,
+            0.0002893999917432666,
+            0.00029149999318178743,
+            0.0002128999913111329,
+            0.00022360000002663583,
+            0.00022390000231098384
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002388299981248565,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 9.650000720284879e-05,
+          "first_query_seconds": 0.0007842000050004572,
+          "median_query_seconds": 0.00028989999555051327,
+          "query_seconds": [
+            0.0007842000050004572,
+            0.00036360000376589596,
+            0.00029179999546613544,
+            0.00028989999555051327,
+            0.00026339999749325216,
+            0.0002587999915704131
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.002348199996049516,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 2.864375403532904e-14,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 200,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0005688999954145402,
+          "first_query_seconds": 0.000351699985913001,
+          "median_query_seconds": 0.0002911000046879053,
+          "query_seconds": [
+            0.000351699985913001,
+            0.00031380000291392207,
+            0.0002911000046879053,
+            0.0004982999962521717,
+            0.00023019999207463115,
+            0.00019419999443925917
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0024481999716954306,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0007400000031339005,
+          "first_query_seconds": 0.00031400000443682075,
+          "median_query_seconds": 0.0002479999966453761,
+          "query_seconds": [
+            0.00031400000443682075,
+            0.0002906000008806586,
+            0.0002891000040108338,
+            0.0002479999966453761,
+            0.00023669999791309237,
+            0.00022980000358074903
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.002348200010601431,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0015377999952761456,
+          "first_query_seconds": 0.0009197999897878617,
+          "median_query_seconds": 0.0002750999992713332,
+          "query_seconds": [
+            0.0009197999897878617,
+            0.0003496999997878447,
+            0.0002750999992713332,
+            0.0002660000027390197,
+            0.00023940000392030925,
+            0.00036609999369829893
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.003953899984480813,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.000109500004327856,
+          "first_query_seconds": 0.0009915999980876222,
+          "median_query_seconds": 0.00023520000104326755,
+          "query_seconds": [
+            0.0009915999980876222,
+            0.0003070999955525622,
+            0.00023520000104326755,
+            0.00024370000755880028,
+            0.00023379999038297683,
+            0.00021830000332556665
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0023392000002786517,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00010180000390391797,
+          "first_query_seconds": 0.0007445999945048243,
+          "median_query_seconds": 0.00024080000002868474,
+          "query_seconds": [
+            0.0007445999945048243,
+            0.00029690000519622117,
+            0.0002952999930130318,
+            0.00024080000002868474,
+            0.00023020000662654638,
+            0.00022860000899527222
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0021382000122684985,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 3.019806626980426e-14,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 200,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0006323999987216666,
+          "first_query_seconds": 0.0004377000004751608,
+          "median_query_seconds": 0.00033149999217130244,
+          "query_seconds": [
+            0.0004377000004751608,
+            0.00048010000318754464,
+            0.0003178000042680651,
+            0.0003102999908151105,
+            0.0004208000027574599,
+            0.00033149999217130244
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.00293059999239631,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0007642999989911914,
+          "first_query_seconds": 0.0004619999963324517,
+          "median_query_seconds": 0.0003316999936942011,
+          "query_seconds": [
+            0.0004619999963324517,
+            0.0003694000042742118,
+            0.0003316999936942011,
+            0.000337799996486865,
+            0.0003105000068899244,
+            0.0003001000004587695
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.002875799997127615,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0013185999996494502,
+          "first_query_seconds": 0.0005357999907573685,
+          "median_query_seconds": 0.00027879999834112823,
+          "query_seconds": [
+            0.0005357999907573685,
+            0.00041170000622514635,
+            0.00027879999834112823,
+            0.0002801999944495037,
+            0.00024120000307448208,
+            0.00026330001128371805
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.003329600003780797,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 9.26000066101551e-05,
+          "first_query_seconds": 0.0008027000003494322,
+          "median_query_seconds": 0.0003674999898066744,
+          "query_seconds": [
+            0.0008027000003494322,
+            0.0003865000035148114,
+            0.0003674999898066744,
+            0.0003318999952170998,
+            0.0003873999958159402,
+            0.0003335000074002892
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.0027020999987144023,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00014279999595601112,
+          "first_query_seconds": 0.0011431000020820647,
+          "median_query_seconds": 0.00048719999904278666,
+          "query_seconds": [
+            0.0011431000020820647,
+            0.00033260000054724514,
+            0.0005830000009154901,
+            0.00048719999904278666,
+            0.0002793000021483749,
+            0.0005658000009134412
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.003533800001605414,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.7541523789077473e-13,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 2000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0019252999918535352,
+          "first_query_seconds": 0.0043849000066984445,
+          "median_query_seconds": 0.004077499994309619,
+          "query_seconds": [
+            0.0043849000066984445,
+            0.004919500002870336,
+            0.004253799997968599,
+            0.004077499994309619,
+            0.003991299992776476,
+            0.003901400006725453
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.027453699993202463,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0022126000112621114,
+          "first_query_seconds": 0.0032082999969134107,
+          "median_query_seconds": 0.0027985000051558018,
+          "query_seconds": [
+            0.0032082999969134107,
+            0.002610299998195842,
+            0.0029638999985763803,
+            0.0027307999989716336,
+            0.0027985000051558018,
+            0.004148899999563582
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.020673300008638762,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.003372699997271411,
+          "first_query_seconds": 0.0008999000128824264,
+          "median_query_seconds": 0.0004523999959928915,
+          "query_seconds": [
+            0.0008999000128824264,
+            0.0005652999971061945,
+            0.0006701999955112115,
+            0.0004523999959928915,
+            0.0003828000044450164,
+            0.00040350000199396163
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.006746800005203113,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.001450199997634627,
+          "first_query_seconds": 0.006004499999107793,
+          "median_query_seconds": 0.004110999987460673,
+          "query_seconds": [
+            0.006004499999107793,
+            0.004839700006414205,
+            0.004110999987460673,
+            0.004084899992449209,
+            0.00410399999236688,
+            0.004271199999493547
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.028865499974926934,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0016834000125527382,
+          "first_query_seconds": 0.006239599999389611,
+          "median_query_seconds": 0.004080400001839735,
+          "query_seconds": [
+            0.006239599999389611,
+            0.004813100007595494,
+            0.004080400001839735,
+            0.004022399996756576,
+            0.004189200000837445,
+            0.003878700008499436
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.028906800027471036,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.4210854715202004e-14,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 2000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.002033199998550117,
+          "first_query_seconds": 0.009971899999072775,
+          "median_query_seconds": 0.009970499988412485,
+          "query_seconds": [
+            0.009971899999072775,
+            0.009970499988412485,
+            0.009903999991365708,
+            0.010812500011525117,
+            0.010822099997312762,
+            0.0075893000030191615
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.061103499989258125,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0016368999931728467,
+          "first_query_seconds": 0.004526000004261732,
+          "median_query_seconds": 0.0037210000009508803,
+          "query_seconds": [
+            0.004526000004261732,
+            0.004668800000217743,
+            0.0035235999966971576,
+            0.0037210000009508803,
+            0.005798600002890453,
+            0.0036374000046635047
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.027512300002854317,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0030613999988418072,
+          "first_query_seconds": 0.00048710001283325255,
+          "median_query_seconds": 0.0005434999911813065,
+          "query_seconds": [
+            0.00048710001283325255,
+            0.0007108999998308718,
+            0.0005627000064123422,
+            0.0005434999911813065,
+            0.000493799991090782,
+            0.0005366000114008784
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.006396000011591241,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0014739999896846712,
+          "first_query_seconds": 0.011365700003807433,
+          "median_query_seconds": 0.010039300002972595,
+          "query_seconds": [
+            0.011365700003807433,
+            0.009822199994232506,
+            0.010560299997450784,
+            0.010356799990404397,
+            0.010039300002972595,
+            0.008952399992267601
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.06257069997081999,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0014510999899357557,
+          "first_query_seconds": 0.011673200002405792,
+          "median_query_seconds": 0.009949500003131106,
+          "query_seconds": [
+            0.011673200002405792,
+            0.00943350000306964,
+            0.009980700007872656,
+            0.009889300010399893,
+            0.009949500003131106,
+            0.010438299999805167
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.06281560001662001,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 4.991562718714704e-13,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 2000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0020300000032875687,
+          "first_query_seconds": 0.005853800001204945,
+          "median_query_seconds": 0.005862299993168563,
+          "query_seconds": [
+            0.005853800001204945,
+            0.005917100002989173,
+            0.0054856999922776595,
+            0.00565830001141876,
+            0.006146600004285574,
+            0.005862299993168563
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.03695380000863224,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0013255000085337088,
+          "first_query_seconds": 0.003314299989142455,
+          "median_query_seconds": 0.0029276999994181097,
+          "query_seconds": [
+            0.003314299989142455,
+            0.002896400008467026,
+            0.0029276999994181097,
+            0.00306319999799598,
+            0.0030449000041699037,
+            0.0028714000072795898
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.019443400015006773,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0027895999955944717,
+          "first_query_seconds": 0.0005184999899938703,
+          "median_query_seconds": 0.0008009000011952594,
+          "query_seconds": [
+            0.0005184999899938703,
+            0.0008189999934984371,
+            0.0007443000067723915,
+            0.0009422000002814457,
+            0.0008009000011952594,
+            0.0007620999967912212
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.007376599984127097,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0014401000080397353,
+          "first_query_seconds": 0.007479300009435974,
+          "median_query_seconds": 0.005670999991707504,
+          "query_seconds": [
+            0.007479300009435974,
+            0.006230400002095848,
+            0.005006400009733625,
+            0.005670999991707504,
+            0.0053884999942965806,
+            0.006024100002832711
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.03723980001814198,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0011735000007320195,
+          "first_query_seconds": 0.00670199999876786,
+          "median_query_seconds": 0.005858000004081987,
+          "query_seconds": [
+            0.00670199999876786,
+            0.0057887000002665445,
+            0.006083600004785694,
+            0.005858000004081987,
+            0.00579450000077486,
+            0.006009200005792081
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.03740950001520105,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 7.638334409421077e-14,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 2000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0019500999915180728,
+          "first_query_seconds": 0.01061209999897983,
+          "median_query_seconds": 0.009615099988877773,
+          "query_seconds": [
+            0.01061209999897983,
+            0.01059579999127891,
+            0.009615099988877773,
+            0.010449599998537451,
+            0.008734600007301196,
+            0.00939989999460522
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.06135719997109845,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.001507100008893758,
+          "first_query_seconds": 0.005048199993325397,
+          "median_query_seconds": 0.004092300005140714,
+          "query_seconds": [
+            0.005048199993325397,
+            0.004228400008287281,
+            0.004092300005140714,
+            0.00397740000335034,
+            0.004484299992327578,
+            0.0035238000127719715
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.02686150002409704,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0027002999995602295,
+          "first_query_seconds": 0.0006533999985549599,
+          "median_query_seconds": 0.0006044000037945807,
+          "query_seconds": [
+            0.0006533999985549599,
+            0.0007105999975465238,
+            0.0006129999965196475,
+            0.0006044000037945807,
+            0.0005908000021008775,
+            0.000574699995922856
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.006447199993999675,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0011002999963238835,
+          "first_query_seconds": 0.011154100007843226,
+          "median_query_seconds": 0.010373400000389665,
+          "query_seconds": [
+            0.011154100007843226,
+            0.01133730000583455,
+            0.010793800000101328,
+            0.010366200003772974,
+            0.010373400000389665,
+            0.010035300001618452
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.06516040001588408,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00142680000863038,
+          "first_query_seconds": 0.01268319999508094,
+          "median_query_seconds": 0.010332499994547106,
+          "query_seconds": [
+            0.01268319999508094,
+            0.010332499994547106,
+            0.010613399994326755,
+            0.010220800002571195,
+            0.010259200003929436,
+            0.01063360000262037
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.06616950000170618,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 2.518873998269555e-12,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 2000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0012229000130901113,
+          "first_query_seconds": 0.00834230000327807,
+          "median_query_seconds": 0.00817020000249613,
+          "query_seconds": [
+            0.00834230000327807,
+            0.008134999996400438,
+            0.008365400004549883,
+            0.00817020000249613,
+            0.008512200001860037,
+            0.007525699998950586
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.050273700020625256,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0009905999904731289,
+          "first_query_seconds": 0.0055850000062491745,
+          "median_query_seconds": 0.00409219998982735,
+          "query_seconds": [
+            0.0055850000062491745,
+            0.004812800005311146,
+            0.003522700004396029,
+            0.004255399995599873,
+            0.003928699996322393,
+            0.00409219998982735
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.027187399988179095,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.002093100003548898,
+          "first_query_seconds": 0.0004515000036917627,
+          "median_query_seconds": 0.000457499991171062,
+          "query_seconds": [
+            0.0004515000036917627,
+            0.0005570999928750098,
+            0.00048049999168142676,
+            0.000457499991171062,
+            0.0004226999881211668,
+            0.0004250999918440357
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.0048874999629333615,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0014771999994991347,
+          "first_query_seconds": 0.008973500007414259,
+          "median_query_seconds": 0.008561700000427663,
+          "query_seconds": [
+            0.008973500007414259,
+            0.008735700001125224,
+            0.008591599995270371,
+            0.008561700000427663,
+            0.007792799995513633,
+            0.006697400007396936
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.05082990000664722,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.001479099999414757,
+          "first_query_seconds": 0.009472500008996576,
+          "median_query_seconds": 0.008149300003424287,
+          "query_seconds": [
+            0.009472500008996576,
+            0.008679999999003485,
+            0.007810600000084378,
+            0.007662299991352484,
+            0.008149300003424287,
+            0.00857640001049731
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.051830200012773275,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 8.473222123939195e-13,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 2000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.000997399998595938,
+          "first_query_seconds": 0.008524599994416349,
+          "median_query_seconds": 0.007281899990630336,
+          "query_seconds": [
+            0.008524599994416349,
+            0.00814219999301713,
+            0.007064000004902482,
+            0.007362499993178062,
+            0.007091199993737973,
+            0.007281899990630336
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.04646379996847827,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.0011063999991165474,
+          "first_query_seconds": 0.0047657999966759235,
+          "median_query_seconds": 0.002989000000525266,
+          "query_seconds": [
+            0.0047657999966759235,
+            0.002896399993915111,
+            0.0026390999992145225,
+            0.0031312000064644963,
+            0.002989000000525266,
+            0.0035348999954294413
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.021062799991341308,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.002123999991454184,
+          "first_query_seconds": 0.0006460000004153699,
+          "median_query_seconds": 0.00046120000479277223,
+          "query_seconds": [
+            0.0006460000004153699,
+            0.00048689999675843865,
+            0.0004697999975178391,
+            0.0004467999970074743,
+            0.00046120000479277223,
+            0.0004343000036897138
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.005068999991635792,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0014070000033825636,
+          "first_query_seconds": 0.008855699998093769,
+          "median_query_seconds": 0.008180800010450184,
+          "query_seconds": [
+            0.008855699998093769,
+            0.008331899996846914,
+            0.007584899998619221,
+            0.008182699995813891,
+            0.007780800006003119,
+            0.008180800010450184
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.05032380000920966,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0014435999910347164,
+          "first_query_seconds": 0.009300099991378374,
+          "median_query_seconds": 0.008396200006245635,
+          "query_seconds": [
+            0.009300099991378374,
+            0.008396200006245635,
+            0.0086888999940129,
+            0.007681299990508705,
+            0.008478700008708984,
+            0.008173499998520128
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.05216229998040944,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.0,
+            "data_seconds": 0.0,
+            "host_build_seconds": 0.0,
+            "gpu_build_seconds": 0.0,
+            "query_seconds": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "query_calls": [
+              0,
+              0,
+              0
+            ],
+            "host_indexes": 0,
+            "gpu_indexes": 0,
+            "skipped_density_cells": 0,
+            "stage": 0,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.908695423935569e-12,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 20000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.015086199986399151,
+          "first_query_seconds": 0.09245159999409225,
+          "median_query_seconds": 0.08958080000593327,
+          "query_seconds": [
+            0.09245159999409225,
+            0.08958080000593327,
+            0.09016659999906551,
+            0.09051599999656901,
+            0.08805040000879671,
+            0.08771819999674335
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.5535697999875993,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.017097000003559515,
+          "first_query_seconds": 0.017745100005413406,
+          "median_query_seconds": 0.015634200011845678,
+          "query_seconds": [
+            0.017745100005413406,
+            0.016330899990862235,
+            0.015634200011845678,
+            0.015967500003171153,
+            0.01555450000159908,
+            0.015486700009205379
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.11381590002565645,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.016595099994447082,
+          "first_query_seconds": 0.00184830000216607,
+          "median_query_seconds": 0.0020281000033719465,
+          "query_seconds": [
+            0.00184830000216607,
+            0.0020749000104842708,
+            0.0020364000083645806,
+            0.0020281000033719465,
+            0.0019988999993074685,
+            0.0019032999989576638
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.028485000017099082,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.002051099989330396,
+          "first_query_seconds": 0.19921130000147969,
+          "median_query_seconds": 0.002005499991355464,
+          "query_seconds": [
+            0.19921130000147969,
+            0.0021749000006821007,
+            0.002005499991355464,
+            0.001977499996428378,
+            0.00212910000118427,
+            0.001961899994057603
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.2115112999745179,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0019331000075908378,
+          "first_query_seconds": 0.01664710001205094,
+          "median_query_seconds": 0.0019641999970190227,
+          "query_seconds": [
+            0.01664710001205094,
+            0.00225499999942258,
+            0.002140299999155104,
+            0.0019641999970190227,
+            0.0017187000048579648,
+            0.0018484000029275194
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.02850680002302397,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 7.034373084024992e-13,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 20000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.016838099996675737,
+          "first_query_seconds": 0.31085180000809487,
+          "median_query_seconds": 0.30289009999250993,
+          "query_seconds": [
+            0.31085180000809487,
+            0.30511119999573566,
+            0.31023560000176076,
+            0.2972324000002118,
+            0.30289009999250993,
+            0.2882826999993995
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 1.8314418999943882,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.015380199998617172,
+          "first_query_seconds": 0.04591749999963213,
+          "median_query_seconds": 0.04484940000111237,
+          "query_seconds": [
+            0.04591749999963213,
+            0.04377109999768436,
+            0.0457581999944523,
+            0.044435000003431924,
+            0.04484940000111237,
+            0.04530490000615828
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.28541630000108853,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.017609099988476373,
+          "first_query_seconds": 0.005157699997653253,
+          "median_query_seconds": 0.004957099998136982,
+          "query_seconds": [
+            0.005157699997653253,
+            0.005101600007037632,
+            0.004957099998136982,
+            0.007397200010018423,
+            0.0047550000017508864,
+            0.004859299995587207
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.04983699999866076,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0022350999934133142,
+          "first_query_seconds": 0.02250649999768939,
+          "median_query_seconds": 0.005273599992506206,
+          "query_seconds": [
+            0.02250649999768939,
+            0.005124999996041879,
+            0.004821800001082011,
+            0.005459600011818111,
+            0.005359599992516451,
+            0.005273599992506206
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.05078119998506736,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0021238000044832006,
+          "first_query_seconds": 0.02250320000166539,
+          "median_query_seconds": 0.005303500001900829,
+          "query_seconds": [
+            0.02250320000166539,
+            0.005260099991573952,
+            0.008354399993550032,
+            0.005303500001900829,
+            0.004982600003131665,
+            0.005840799989528023
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.054368399985833094,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 3.143441063002683e-11,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 20000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.00955180000164546,
+          "first_query_seconds": 0.149123299997882,
+          "median_query_seconds": 0.1498524000053294,
+          "query_seconds": [
+            0.149123299997882,
+            0.1495298000081675,
+            0.1477050999965286,
+            0.1498524000053294,
+            0.1514108999981545,
+            0.15093580000393558
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 0.908109100011643,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.011559799997485243,
+          "first_query_seconds": 0.030903599996236153,
+          "median_query_seconds": 0.02520570000342559,
+          "query_seconds": [
+            0.030903599996236153,
+            0.03301689999352675,
+            0.027924099995288998,
+            0.02520570000342559,
+            0.023477800001273863,
+            0.024708999990252778
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.17679689997748937,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.013528299998142757,
+          "first_query_seconds": 0.004494900000281632,
+          "median_query_seconds": 0.0047122000105446205,
+          "query_seconds": [
+            0.004494900000281632,
+            0.004704499995568767,
+            0.0047122000105446205,
+            0.0038828999968245625,
+            0.006176000009872951,
+            0.0051377000054344535
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.04263650001666974,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0021010000054957345,
+          "first_query_seconds": 0.017339199999696575,
+          "median_query_seconds": 0.004128600005060434,
+          "query_seconds": [
+            0.017339199999696575,
+            0.004914300006930716,
+            0.003890399995725602,
+            0.0035060999944107607,
+            0.004331799995270558,
+            0.004128600005060434
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.04021140000259038,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0021250999998301268,
+          "first_query_seconds": 0.016146699999808334,
+          "median_query_seconds": 0.0040055999998003244,
+          "query_seconds": [
+            0.016146699999808334,
+            0.005015800008550286,
+            0.0034556000027805567,
+            0.005008500011172146,
+            0.003894399997079745,
+            0.0040055999998003244
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.03965170001902152,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 2.6005864128819667e-12,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 20000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.010711499999160878,
+          "first_query_seconds": 0.3096624000027077,
+          "median_query_seconds": 0.30716450000181794,
+          "query_seconds": [
+            0.3096624000027077,
+            0.3099595999956364,
+            0.322418399999151,
+            0.30716450000181794,
+            0.3050987000024179,
+            0.3032844999979716
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 1.8682995999988634,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.010840200004167855,
+          "first_query_seconds": 0.048206300009042025,
+          "median_query_seconds": 0.04576329998963047,
+          "query_seconds": [
+            0.048206300009042025,
+            0.04589470000064466,
+            0.045651100008399226,
+            0.04914719999942463,
+            0.044221999996807426,
+            0.04576329998963047
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.2897248000081163,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.011614900009590201,
+          "first_query_seconds": 0.00406769999244716,
+          "median_query_seconds": 0.004029700008686632,
+          "query_seconds": [
+            0.00406769999244716,
+            0.00407739999354817,
+            0.0041013000009115785,
+            0.00400110000919085,
+            0.004029700008686632,
+            0.003996899991761893
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.035889000006136484,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0020939000096404925,
+          "first_query_seconds": 0.016073000006144866,
+          "median_query_seconds": 0.0041485000110697,
+          "query_seconds": [
+            0.016073000006144866,
+            0.0041485000110697,
+            0.00406249999650754,
+            0.0044172999914735556,
+            0.004492600011872128,
+            0.004041100008180365
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.03932890003488865,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0018659000052139163,
+          "first_query_seconds": 0.018076100008329377,
+          "median_query_seconds": 0.004493700005696155,
+          "query_seconds": [
+            0.018076100008329377,
+            0.004493700005696155,
+            0.0045596999989356846,
+            0.0045738000044366345,
+            0.004151100001763552,
+            0.0041376000008312985
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.04185790002520662,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 6.675904273834021e-11,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 20000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.005990999998175539,
+          "first_query_seconds": 0.27474660000007134,
+          "median_query_seconds": 0.2763085999904433,
+          "query_seconds": [
+            0.27474660000007134,
+            0.2811150999914389,
+            0.2763085999904433,
+            0.28913390000525396,
+            0.2679352999984985,
+            0.26051900000311434
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 1.655749499986996,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.006709699999191798,
+          "first_query_seconds": 0.04277059999003541,
+          "median_query_seconds": 0.041277999989688396,
+          "query_seconds": [
+            0.04277059999003541,
+            0.041628499995567836,
+            0.04185039999720175,
+            0.04086290000122972,
+            0.041277999989688396,
+            0.04083389999868814
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.25593399997160304,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.007907499995781109,
+          "first_query_seconds": 0.0029972000047564507,
+          "median_query_seconds": 0.0030300999933388084,
+          "query_seconds": [
+            0.0029972000047564507,
+            0.003161000000545755,
+            0.003096400003414601,
+            0.0030300999933388084,
+            0.0030046000028960407,
+            0.0029380000050878152
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.02613480000582058,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.002482999989297241,
+          "first_query_seconds": 0.009966300000087358,
+          "median_query_seconds": 0.0028270999900996685,
+          "query_seconds": [
+            0.009966300000087358,
+            0.0026427999982843176,
+            0.0028270999900996685,
+            0.0033044999872799963,
+            0.003059199996641837,
+            0.0027221999916946515
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.02700509995338507,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0019188000005669892,
+          "first_query_seconds": 0.009778300009202212,
+          "median_query_seconds": 0.0027144000050611794,
+          "query_seconds": [
+            0.009778300009202212,
+            0.0025295999948866665,
+            0.0029587999888462946,
+            0.002773100000922568,
+            0.0027144000050611794,
+            0.0025711000052979216
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.02524410000478383,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.4833823058779672e-10,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 20000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.0060172999947099015,
+          "first_query_seconds": 0.26723589999892283,
+          "median_query_seconds": 0.2444487000029767,
+          "query_seconds": [
+            0.26723589999892283,
+            0.24318530000164174,
+            0.24468239999259822,
+            0.2502059999969788,
+            0.2444487000029767,
+            0.23732089999248274
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 1.493096499980311,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.006539900001371279,
+          "first_query_seconds": 0.03698150000127498,
+          "median_query_seconds": 0.03755290000117384,
+          "query_seconds": [
+            0.03698150000127498,
+            0.03669399999489542,
+            0.03755290000117384,
+            0.03734709999116603,
+            0.038773699998273514,
+            0.04055109999899287
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 0.23444019998714793,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.008140200006891973,
+          "first_query_seconds": 0.003375499989488162,
+          "median_query_seconds": 0.003431699995417148,
+          "query_seconds": [
+            0.003375499989488162,
+            0.0035456999903544784,
+            0.003299699994386174,
+            0.0036355000047478825,
+            0.00336169998627156,
+            0.003431699995417148
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.028789999967557378,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.002155099995434284,
+          "first_query_seconds": 0.011324100007186644,
+          "median_query_seconds": 0.002707799998461269,
+          "query_seconds": [
+            0.011324100007186644,
+            0.002707799998461269,
+            0.0026403000083519146,
+            0.0029179999983171,
+            0.002674399991519749,
+            0.0027692000003298745
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.027188899999600835,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0020512000046437606,
+          "first_query_seconds": 0.009595800001989119,
+          "median_query_seconds": 0.0025907999952323735,
+          "query_seconds": [
+            0.009595800001989119,
+            0.002656799988471903,
+            0.0026342000055592507,
+            0.0025907999952323735,
+            0.0024656999885337427,
+            0.0025292000063927844
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.024523699990822934,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 6.022560228302609e-11,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 100000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.09503019999829121,
+          "first_query_seconds": 0.8996468999976059,
+          "median_query_seconds": 0.9036410999979125,
+          "query_seconds": [
+            0.8996468999976059,
+            0.8887856999936048,
+            0.9135009000019636,
+            0.9036410999979125,
+            0.8908582000003662,
+            0.9427871999941999
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 5.534250199983944,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.10162059999129269,
+          "first_query_seconds": 0.13712539999687579,
+          "median_query_seconds": 0.14839349999965634,
+          "query_seconds": [
+            0.13712539999687579,
+            0.1427791000023717,
+            0.14775410000584088,
+            0.15881010000884999,
+            0.1758411999908276,
+            0.14839349999965634
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 1.012323999995715,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.1757855999894673,
+          "first_query_seconds": 0.027788999999756925,
+          "median_query_seconds": 0.024752500001341105,
+          "query_seconds": [
+            0.027788999999756925,
+            0.026249099988490343,
+            0.024752500001341105,
+            0.02401540000573732,
+            0.0243791999964742,
+            0.026350000000093132
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.3293207999813603,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.005972500002826564,
+          "first_query_seconds": 0.18210230000840966,
+          "median_query_seconds": 0.023995499999728054,
+          "query_seconds": [
+            0.18210230000840966,
+            0.023095700002158992,
+            0.024557199998525903,
+            0.024574199997005053,
+            0.02363579999655485,
+            0.023995499999728054
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.3079332000052091,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.005007699990528636,
+          "first_query_seconds": 0.13405489998694975,
+          "median_query_seconds": 0.024678700006916188,
+          "query_seconds": [
+            0.13405489998694975,
+            0.026551400005700998,
+            0.024051900007179938,
+            0.025457299998379312,
+            0.024678700006916188,
+            0.023374800002784468
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.2631766999984393,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 9.116263299802085e-12,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "uniform",
+      "n": 100000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.097192700006417,
+          "first_query_seconds": 3.383321600005729,
+          "median_query_seconds": 3.3996647000021767,
+          "query_seconds": [
+            3.383321600005729,
+            3.3953060999920126,
+            3.363227400011965,
+            3.3996647000021767,
+            3.491533599997638,
+            3.487041300002602
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 20.61728740001854,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.07594000000972301,
+          "first_query_seconds": 0.49174340000899974,
+          "median_query_seconds": 0.46313490001193713,
+          "query_seconds": [
+            0.49174340000899974,
+            0.48764459999802057,
+            0.46313490001193713,
+            0.4611676000058651,
+            0.4549488999909954,
+            0.4637088000017684
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 2.8982882000273094,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.0785974000027636,
+          "first_query_seconds": 0.018561000004410744,
+          "median_query_seconds": 0.017489799996837974,
+          "query_seconds": [
+            0.018561000004410744,
+            0.018764200009172782,
+            0.01971849999972619,
+            0.017340300008072518,
+            0.017489799996837974,
+            0.01743630001146812
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.18790750003245194,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.009035600000061095,
+          "first_query_seconds": 0.10134629999811295,
+          "median_query_seconds": 0.017533699996420182,
+          "query_seconds": [
+            0.10134629999811295,
+            0.01851639999949839,
+            0.02066160000686068,
+            0.017355899995891377,
+            0.01708390000567306,
+            0.017533699996420182
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.20153340000251774,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.004276899999240413,
+          "first_query_seconds": 0.09690969999064691,
+          "median_query_seconds": 0.017636599994148128,
+          "query_seconds": [
+            0.09690969999064691,
+            0.017636599994148128,
+            0.017499299996416084,
+            0.019086200001765974,
+            0.018209700006991625,
+            0.01754570000048261
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.19116409998969175,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.7203660718223546e-10,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 100000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.04698509999434464,
+          "first_query_seconds": 1.9679217000084464,
+          "median_query_seconds": 1.9924907999957213,
+          "query_seconds": [
+            1.9679217000084464,
+            1.9744555999932345,
+            2.004629799994291,
+            1.967367600009311,
+            1.9924907999957213,
+            2.0316208000003826
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 11.985471399995731,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.05154390000097919,
+          "first_query_seconds": 0.2700585999991745,
+          "median_query_seconds": 0.272456400009105,
+          "query_seconds": [
+            0.2700585999991745,
+            0.27191100000345614,
+            0.2724776999966707,
+            0.3286372000002302,
+            0.26445889999740757,
+            0.272456400009105
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 1.7315437000070233,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.05635239998809993,
+          "first_query_seconds": 0.014538699993863702,
+          "median_query_seconds": 0.014182699989760295,
+          "query_seconds": [
+            0.014538699993863702,
+            0.013087300001643598,
+            0.014182699989760295,
+            0.013806800008751452,
+            0.015825299997231923,
+            0.01548660000844393
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.14327979998779483,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.004696100004366599,
+          "first_query_seconds": 0.0642167000041809,
+          "median_query_seconds": 0.013721299997996539,
+          "query_seconds": [
+            0.0642167000041809,
+            0.013240499989478849,
+            0.013721299997996539,
+            0.014699899998959154,
+            0.01392189999751281,
+            0.013667199993506074
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.13816359998600092,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.0046212000015657395,
+          "first_query_seconds": 0.06438889999117237,
+          "median_query_seconds": 0.013043800005107187,
+          "query_seconds": [
+            0.06438889999117237,
+            0.013043800005107187,
+            0.011679699993692338,
+            0.014570600003935397,
+            0.013739999994868413,
+            0.010925599999609403
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.13296979998995084,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 8.200196077723376e-11,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "clustered",
+      "n": 100000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.04640020000806544,
+          "first_query_seconds": 3.401682299998356,
+          "median_query_seconds": 3.5968544999923324,
+          "query_seconds": [
+            3.401682299998356,
+            3.503204900000128,
+            3.5513266999914777,
+            3.617965600002208,
+            3.5968544999923324,
+            3.6009465999959502
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 21.318380799988518,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.04679249999753665,
+          "first_query_seconds": 0.5285359999979846,
+          "median_query_seconds": 0.4950636000139639,
+          "query_seconds": [
+            0.5285359999979846,
+            0.4950636000139639,
+            0.5044323000038275,
+            0.46507479999854695,
+            0.5057837000058498,
+            0.48373049999645445
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 3.029413400014164,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.04767309999442659,
+          "first_query_seconds": 0.12280930000997614,
+          "median_query_seconds": 0.02529149998736102,
+          "query_seconds": [
+            0.12280930000997614,
+            0.10855800000717863,
+            0.03712649999943096,
+            0.025288500008173287,
+            0.025204200006555766,
+            0.02529149998736102
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.3919511000131024,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.004329900009906851,
+          "first_query_seconds": 0.06959579999966081,
+          "median_query_seconds": 0.023183599987532943,
+          "query_seconds": [
+            0.06959579999966081,
+            0.02180239999142941,
+            0.022666399992886,
+            0.023183599987532943,
+            0.04085909998684656,
+            0.04308839999430347
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.22552559996256605,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.005480599997099489,
+          "first_query_seconds": 0.08248589999857359,
+          "median_query_seconds": 0.03176600000006147,
+          "query_seconds": [
+            0.08248589999857359,
+            0.03176600000006147,
+            0.03401589998975396,
+            0.03262900000845548,
+            0.031548700004350394,
+            0.03119219999643974
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.24911829999473412,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 1.6181900264200522e-10,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 100000,
+      "radius": 0.025,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.030945799997425638,
+          "first_query_seconds": 3.02678700000979,
+          "median_query_seconds": 3.0268132999917725,
+          "query_seconds": [
+            3.02678700000979,
+            2.948006799997529,
+            2.994152400002349,
+            3.033816499999375,
+            3.030630499997642,
+            3.0268132999917725
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 18.091152299995883,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.028831300005549565,
+          "first_query_seconds": 0.40837600000668317,
+          "median_query_seconds": 0.4182323999993969,
+          "query_seconds": [
+            0.40837600000668317,
+            0.4182323999993969,
+            0.44341499998699874,
+            0.41002920000755694,
+            0.4459404000081122,
+            0.41028899999218993
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 2.5651133000064874,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.03296190001128707,
+          "first_query_seconds": 0.017127000013715588,
+          "median_query_seconds": 0.01701259998662863,
+          "query_seconds": [
+            0.017127000013715588,
+            0.017075099996873178,
+            0.01673050000681542,
+            0.01701259998662863,
+            0.01695839999592863,
+            0.017466500008595176
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.1353320000198437,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.005376200002501719,
+          "first_query_seconds": 0.06192029999510851,
+          "median_query_seconds": 0.021791699997265823,
+          "query_seconds": [
+            0.06192029999510851,
+            0.02272100000118371,
+            0.02240709999750834,
+            0.021791699997265823,
+            0.021151300010387786,
+            0.02163970000401605
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.17700730000797193,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.00454179999360349,
+          "first_query_seconds": 0.053631999995559454,
+          "median_query_seconds": 0.02154099999461323,
+          "query_seconds": [
+            0.053631999995559454,
+            0.019715299989911728,
+            0.02516479999758303,
+            0.022900700001628138,
+            0.02081269999325741,
+            0.02154099999461323
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.16830829996615648,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 3.310702823000611e-10,
+      "fp64_sites_checked": 64
+    },
+    {
+      "layout": "corridor",
+      "n": 100000,
+      "radius": 0.12,
+      "backends": {
+        "serial": {
+          "build_seconds": 0.03093579999404028,
+          "first_query_seconds": 2.5110694999893894,
+          "median_query_seconds": 2.758065500005614,
+          "query_seconds": [
+            2.5110694999893894,
+            2.758065500005614,
+            2.7068658000061987,
+            2.806253700007801,
+            2.6535223000100814,
+            2.7635376999969594
+          ],
+          "first_backend": 0,
+          "last_backend": 0,
+          "chosen_backends": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sequence_seconds": 16.230250300010084,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "parallel": {
+          "build_seconds": 0.030660300006275065,
+          "first_query_seconds": 0.3587189999961993,
+          "median_query_seconds": 0.34286530000099447,
+          "query_seconds": [
+            0.3587189999961993,
+            0.37901020000572316,
+            0.342089700003271,
+            0.3381773000000976,
+            0.35491059999912977,
+            0.34286530000099447
+          ],
+          "first_backend": 1,
+          "last_backend": 1,
+          "chosen_backends": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sequence_seconds": 2.1464324000116903,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "gpu": {
+          "build_seconds": 0.034658199991099536,
+          "first_query_seconds": 0.01694459999271203,
+          "median_query_seconds": 0.015338099998189136,
+          "query_seconds": [
+            0.01694459999271203,
+            0.016750599999795668,
+            0.015299799997592345,
+            0.016088699994725175,
+            0.015257799997925758,
+            0.015338099998189136
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.13033779997203965,
+          "counts_identical": true,
+          "calibration_after": null
+        },
+        "auto_once": {
+          "build_seconds": 0.0043080000032205135,
+          "first_query_seconds": 0.04846439999528229,
+          "median_query_seconds": 0.01882740001019556,
+          "query_seconds": [
+            0.04846439999528229,
+            0.017607300003874116,
+            0.02045939999516122,
+            0.02127140000811778,
+            0.01882740001019556,
+            0.017264599999180064
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.14820250001503155,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        },
+        "auto_reuse": {
+          "build_seconds": 0.004433099995367229,
+          "first_query_seconds": 0.05738499999279156,
+          "median_query_seconds": 0.019338300000526942,
+          "query_seconds": [
+            0.05738499999279156,
+            0.01805939999758266,
+            0.020682700007455423,
+            0.019338300000526942,
+            0.021674200004781596,
+            0.0171021000132896
+          ],
+          "first_backend": 2,
+          "last_backend": 2,
+          "chosen_backends": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "sequence_seconds": 0.15867480001179501,
+          "counts_identical": true,
+          "calibration_after": {
+            "total_seconds": 0.1808475,
+            "data_seconds": 0.0051135,
+            "host_build_seconds": 0.0038797,
+            "gpu_build_seconds": 0.0071625000000000005,
+            "query_seconds": [
+              0.09722570000000001,
+              0.0532952,
+              0.0115554
+            ],
+            "query_calls": [
+              32,
+              32,
+              32
+            ],
+            "host_indexes": 4,
+            "gpu_indexes": 4,
+            "skipped_density_cells": 0,
+            "stage": 1,
+            "cache_hit": 0
+          }
+        }
+      },
+      "fp64_sample_max_abs_error": 8.552945018891478e-10,
+      "fp64_sites_checked": 64
+    }
+  ],
+  "notes": [
+    "Per-index cold timings use already-created contexts; first auto query may include lazy calibration.",
+    "Context creation/calibration is separate and must be added for fresh-process one-shot costs.",
+    "Each sequence contains one first query and trials subsequent queries of the SAME radius.",
+    "auto_once has no workload hint; auto_reuse is told the sequence length. The auto context is shared across cases.",
+    "Radius queries, not permutation generation. Held-out Gaussian clusters and corridors differ from compact calibration clusters."
+  ],
+  "source_sha256": {
+    "metal/adapter.cpp": "ebfe0d5f3ce612aa24e75e8c512f6ab2ab346f63e65c6679fffb9d104c3eac22",
+    "metal/gistar.h": "2d786372d056cccad5f08541464553c6c83cec3b88df2b8be64c9fe8977dd9f4",
+    "bench/selector_audit.py": "6745c3a1862e1e9ae8a115b575f25f1062022e36930af12e23af87d087d441c2",
+    "bench/datasets.py": "24e520182e29d879ac7f6c00d8f6ae43ed939832bfc9d31662183cc00dce44c2",
+    "third_party/hexcore/native/radius/thread_budget.h": "4dd026c35598242f99bcafb006950bd3f98c701b490802af99ca1d7151f6c0ad"
+  },
+  "git_commit": "bf638198b0c4969a24e7121854d01b81ba6920cb",
+  "git_status": " M README.md\n M TECHNICAL_NOTE.md\n M bench/SELECTOR_AUDIT.md\n M bench/run_selector.sbatch\n M bench/selector_audit.py\n M metal/adapter.cpp\n M metal/gistar.h\n M tests/check_auto.cpp\n M third_party/hexcore\n?? bench/CALIBRATION.md\n?? bench/calibration_audit.py\n",
+  "calibration_initial": {
+    "total_seconds": 0.0,
+    "data_seconds": 0.0,
+    "host_build_seconds": 0.0,
+    "gpu_build_seconds": 0.0,
+    "query_seconds": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "query_calls": [
+      0,
+      0,
+      0
+    ],
+    "host_indexes": 0,
+    "gpu_indexes": 0,
+    "skipped_density_cells": 0,
+    "stage": 0,
+    "cache_hit": 0
+  },
+  "probe_seconds": [
+    0.0002382,
+    0.0005796,
+    null,
+    null,
+    0.0040005,
+    0.0084734,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0002146,
+    0.0005381,
+    null,
+    null,
+    0.0025054,
+    0.0033917,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0.0004131,
+    0.0002019,
+    null,
+    null,
+    0.0005645,
+    0.0003619,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "gpu_build_probe_seconds": [
+    0.0012132,
+    0.0026091,
+    0.026091,
+    0.26091
+  ],
+  "host_build_probe_seconds": [
+    0.0005429,
+    0.0019719,
+    0.019719,
+    0.19719
+  ],
+  "gpu_preconditioning_seconds_per_backend": 0.25,
+  "calibration_final": {
+    "total_seconds": 0.1808475,
+    "data_seconds": 0.0051135,
+    "host_build_seconds": 0.0038797,
+    "gpu_build_seconds": 0.0071625000000000005,
+    "query_seconds": [
+      0.09722570000000001,
+      0.0532952,
+      0.0115554
+    ],
+    "query_calls": [
+      32,
+      32,
+      32
+    ],
+    "host_indexes": 4,
+    "gpu_indexes": 4,
+    "skipped_density_cells": 0,
+    "stage": 1,
+    "cache_hit": 0
+  },
+  "finished_utc": "2026-12-12T14:41:02.033952+00:00"
+}

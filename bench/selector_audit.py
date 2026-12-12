@@ -45,7 +45,7 @@ def inspect(path):
     report = json.loads(Path(path).read_text())
     print('Status:', report['status'], '; selector:', report['selector_version'])
     print('Hardware:', json.dumps(report['hardware']))
-    print('Context/setup seconds (auto includes calibration):', report['context_seconds'])
+    print('Context setup seconds (lazy calibration is charged to the triggering query):', report['context_seconds'])
     print('layout n radius fastest_warm auto_once_backend auto_once_penalty auto_reuse_backend auto_reuse_penalty')
     for case in report['cases']:
         rows = case['backends']
