@@ -1,7 +1,8 @@
 # Getis–Ord Gi*: method, implementation and verification
 
-Technical note, 10 December 2026. Implementations: `hex-getis-ord`, `hexcore`
-and `werneburg-research`. Metal measurements remain to be collected on the MacBook.
+Technical note, updated 12 December 2026. Implementations: `hex-getis-ord`, `hexcore`
+and `werneburg-research`. Metal radius scaling results are recorded in
+[the benchmark report](bench/README.md); resident Metal permutation timings remain pending.
 
 ## Statistic and inference
 
@@ -115,8 +116,10 @@ equal rates. No basemap, private geometry or patient records are needed.
 
 ![Public Columbus observed rates and corrected hotspot maps](examples/columbus/hotspot_maps.png)
 
-Reproduction and MacBook commands are in the example README. The Metal run will
+Reproduction and MacBook commands are in the example README. Those commands
 check the same analytic radius graph/counts/scores and report build/query times.
+Large-n Metal and parallel-host measurements are now in `bench/results/2026-12-11`;
+the portable selector v2 laptop audit is in [the selector report](bench/SELECTOR_AUDIT.md).
 The current Metal adapter has no resident CSR permutation-generator API, so a
 Metal million-permutation result remains a separate future benchmark, not an
 assumed extension of the CUDA measurements.

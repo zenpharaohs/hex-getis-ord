@@ -1,5 +1,9 @@
 # Large-n radius benchmark (Metal vs packed host)
 
+For the portable v2 selector, laptop CUDA audit, CPU-budget rules and A100
+launcher, see [Selector audit](SELECTOR_AUDIT.md). The Mac crossover measurements
+below describe the original implementation, not a universal backend rule.
+
 `run_scale.sh` builds `libgistar` from this checkout with `metal/build_native.sh`
 and runs `scale_sweep.py`: for each size (default 100,000 and 1,000,000 sites) and
 layout (uniform, clustered in the unit square), it builds the index once and scores

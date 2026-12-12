@@ -10,25 +10,36 @@ typedef struct GiIndex GiIndex;
 GiContext *gi_context(int host_check);
 void gi_close_context(GiContext *);
 // CPU threads for host-backend indexes built after this call: 1 (default) is
-// the serial verification path, 0 uses every hardware thread. Results are
+// the serial verification path, 0 uses the available CPU budget (affinity/Slurm/environment limits). Results are
 // bitwise identical for every count; GPU backends ignore it. Returns 0 on error.
 int gi_set_threads(GiContext *, int threads);
-// Automatic backend selection. gi_context_auto times synthetic queries (about
-// half a second) on the GPU, when present, and on the CPU at one thread and at
-// every thread, over sizes 200, 2,000, 20,000 and (GPU only) 200,000 sites at
-// about 16 and 256 mean neighbors. Each score then uses the backend with the
-// least predicted time, interpolated from that grid; the mean neighbor count is
-// estimated from bounding-box density, corrected by neighbors observed on
-// earlier queries of the same index. A GPU index is built on first use.
-// Indexes keep what they need after gi_close_context.
-enum { GI_BACKEND_ONE = 0, GI_BACKEND_ALL = 1, GI_BACKEND_GPU = 2, GI_PROBE_VALUES = 24 };
+// Selector v2 calibrates one arithmetic mode on uniform and compact clusters,
+// at 200/2k/20k sites (CPU) and through 200k (GPU), and four target densities
+// 4/64/1024/16384 (capped at 0.75*n). Calibration cost is hardware-dependent.
+// The default automatic context uses compensated FP32 (mode 1). gi_build uses
+// the context mode; gi_build_sum must match it. Explicit contexts are unchanged.
+// Indices retain context state after gi_close_context.
+enum { GI_BACKEND_ONE=0, GI_BACKEND_ALL=1, GI_BACKEND_GPU=2, GI_PROBE_VALUES=24, GI_SELECTOR_PROBE_VALUES=48 };
 GiContext *gi_context_auto(void);
-// times[(backend*4 + size)*2 + k] in seconds; NaN where not measured.
-// gi_set_backend_probe replaces the probe for later scores, e.g. with times
-// cached per device, or NaN entries to exclude a backend. Automatic contexts
-// only; at least one host backend must keep usable times.
+GiContext *gi_context_auto_mode(int mode); // 0 FP32, 1 compensated, 2 integer
+const char *gi_selector_version(void);
+// times[(backend*4 + size)*4 + density], NaN when not measured. Automatic only.
+// Cache BOTH tables, precision mode, selector version, device/toolkit and CPU
+// allocation identity. V1 24-value caches are incompatible; never pass them here.
+int gi_selector_probe(GiContext *, double times[GI_SELECTOR_PROBE_VALUES]);
+int gi_set_selector_probe(GiContext *, const double times[GI_SELECTOR_PROBE_VALUES]);
+// Legacy 24-value getter is safe for old binaries; legacy cache setter fails.
 int gi_backend_probe(GiContext *, double times[GI_PROBE_VALUES]);
 int gi_set_backend_probe(GiContext *, const double times[GI_PROBE_VALUES]);
+int gi_build_probe(GiContext *, double times[4]); // conservative GPU build times
+int gi_set_build_probe(GiContext *, const double times[4]);
+int gi_host_build_probe(GiContext *, double times[4]);
+int gi_set_host_build_probe(GiContext *, const double times[4]);
+// Default is one remaining query: first-use CPU/GPU index cost counts in full.
+// A caller expecting reusable queries may supply their count to amortize setup.
+// Both indexes are lazy. Calibration and index preparation/copies are reported
+// separately; fresh-process comparisons must include calibration costs.
+int gi_set_expected_queries(GiIndex *, int64_t queries);
 // Backend that served the last successful score on this index, or -1.
 int gi_last_backend(GiIndex *);
 const char *gi_error(void); // latest error on this thread

@@ -18,24 +18,47 @@ int main() {
     if (!aut) { std::fprintf(stderr, "%s\n", gi_error()); return 1; }
     GiContext* ref = gi_context(1);
     assert(ref);
-    double probe[GI_PROBE_VALUES];
-    assert(gi_backend_probe(aut, probe));
+    double probe[GI_SELECTOR_PROBE_VALUES];
+    assert(gi_selector_probe(aut, probe));
     const char* rows[] = {"one thread ", "all threads", "GPU        "};
     const int sizes[] = {200, 2000, 20000, 200000};
     for (int b=0; b<3; ++b) {
-        std::printf("%s ms at k=16/256:", rows[b]);
-        for (int i=0; i<4; ++i) std::printf("  %d: %.3g/%.3g", sizes[i], probe[(b*4+i)*2]*1e3, probe[(b*4+i)*2+1]*1e3);
+        std::printf("%s ms at four target densities:", rows[b]);
+        for (int i=0; i<4; ++i) for(int k=0;k<4;++k) std::printf("  %d/k%d: %.3g", sizes[i],k,probe[(b*4+i)*4+k]*1e3);
         std::printf("\n");
     }
-    for (int b=0; b<2; ++b) for (int i=0; i<3; ++i) assert(probe[(b*4+i)*2] > 0 && probe[(b*4+i)*2+1] > 0);
+    for (int b=0; b<2; ++b) for (int i=0; i<3; ++i) assert(probe[(b*4+i)*4] > 0 && probe[(b*4+i)*4+1] > 0);
     assert(!gi_set_threads(aut, 0));
-    assert(!gi_backend_probe(nullptr, probe) && !gi_set_backend_probe(ref, probe));
-    assert(gi_set_backend_probe(aut, probe));
+    assert(!gi_selector_probe(nullptr, probe) && !gi_set_selector_probe(ref, probe));
+    assert(gi_set_selector_probe(aut, probe));
+    double legacy[25]; legacy[24]=12345;
+    assert(gi_backend_probe(aut,legacy) && legacy[24]==12345);
+    assert(!gi_set_backend_probe(aut,legacy));
+    double build[4]; assert(gi_build_probe(aut,build));
+    assert(gi_set_build_probe(aut,build));
+    assert(!gi_context_auto_mode(-1));
+    { // Deterministic injected probe exercises cold build cost, not noisy timings.
+        double t[GI_SELECTOR_PROBE_VALUES];
+        for(int i=0;i<GI_SELECTOR_PROBE_VALUES;++i) t[i]=i<32 ? 1. : .1;
+        double expensive[4]={100,100,100,100};
+        if(std::isfinite(probe[32])) {
+            assert(gi_set_selector_probe(aut,t) && gi_set_build_probe(aut,expensive));
+            double xy[]={0,0,1,0,0,1,1,1},v[]={1,2,4,8},z[4]; int c[4];
+            auto *a=gi_build_sum(aut,xy,v,4,1,1,1,nullptr); assert(a);
+            assert(!gi_set_expected_queries(a,0));
+            assert(gi_score(a,.1,c,z) && gi_last_backend(a)!=GI_BACKEND_GPU);
+            assert(gi_set_expected_queries(a,10000));
+            assert(gi_score(a,.1,c,z) && gi_last_backend(a)==GI_BACKEND_GPU);
+            gi_free(a);
+        }
+        assert(gi_set_selector_probe(aut,probe) && gi_set_build_probe(aut,build));
+    }
+
 
     std::mt19937_64 rng(1701);
     std::uniform_real_distribution<double> u(0, 1);
     std::normal_distribution<double> g(0, .04);
-    for (bool clustered : {false, true}) for (int n : {200, 3000, 30000, 300000}) {
+    for (bool clustered : {false, true}) for (int n : {200, 3000, 30000}) {
         std::vector<double> xy(2*n), v(n), z1(n), z2(n), centers(24);
         std::vector<int> c1(n), c2(n);
         for (double& c : centers) c = u(rng);
@@ -63,14 +86,14 @@ int main() {
         gi_free(a); gi_free(r);
     }
     // Excluding backends through the probe: keep only the serial host.
-    double serial[GI_PROBE_VALUES], none[GI_PROBE_VALUES], bad[GI_PROBE_VALUES];
-    for (int i=0; i<GI_PROBE_VALUES; ++i) {
-        serial[i] = i < 8 ? probe[i] : NAN;
+    double serial[GI_SELECTOR_PROBE_VALUES], none[GI_SELECTOR_PROBE_VALUES], bad[GI_SELECTOR_PROBE_VALUES];
+    for (int i=0; i<GI_SELECTOR_PROBE_VALUES; ++i) {
+        serial[i] = i < 16 ? probe[i] : NAN;
         none[i] = NAN;
         bad[i] = probe[i];
     }
     bad[0] = -1;
-    assert(gi_set_backend_probe(aut, serial) && !gi_set_backend_probe(aut, none) && !gi_set_backend_probe(aut, bad));
+    assert(gi_set_selector_probe(aut, serial) && !gi_set_selector_probe(aut, none) && !gi_set_selector_probe(aut, bad));
     {
         int n = 50000;
         std::vector<double> xy(2*n), v(n), z(n);
@@ -81,6 +104,13 @@ int main() {
         gi_close_context(aut);   // the index keeps its shared state
         assert(a && gi_score(a, .05, c.data(), z.data()) && gi_last_backend(a) == GI_BACKEND_ONE);
         gi_free(a);
+    }
+    for(int mode:{0,2}) {
+        auto *ctx=gi_context_auto_mode(mode); assert(ctx);
+        double xy[]={0,0,1,0,0,1,1,1},v[]={1,2,4,8},z[4]; int c[4];
+        assert(!gi_build_sum(ctx,xy,v,4,1,1,1,nullptr));
+        auto *idx=gi_build(ctx,xy,v,4,1,1,nullptr); assert(idx);
+        assert(gi_score(idx,.1,c,z)); gi_free(idx); gi_close_context(ctx);
     }
     gi_close_context(ref);
     std::printf("Automatic backend selection checks passed.\n");

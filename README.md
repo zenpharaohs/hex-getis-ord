@@ -61,20 +61,28 @@ The test compares counts and analytic z-scores for every site at three radii, in
 
 ## Automatic backend selection
 
-`gi_context_auto()` (in `metal/gistar.h`) times short synthetic queries on the
-GPU, when present, and on the CPU at one thread and at every thread, over 200 to
-200,000 sites at about 16 and 256 mean neighbors; on an M5 Max this takes well
-under a second. Each `gi_score` then uses the backend with the least predicted
-time, interpolated from those measurements, with the mean neighbor count
-estimated from bounding-box density and corrected by earlier queries on the same
-index. `gi_last_backend` reports the choice; `gi_backend_probe` and
-`gi_set_backend_probe` export and restore the timings, e.g. for a per-device
-cache. Host results are bitwise identical for every thread count, and all
-backends share the packed arithmetic and FP64 cutoff checks. On the M5 Max it
-chooses one thread only for tiny queries, all threads through a few thousand
-sites and Metal from about 10,000-30,000 sites; see `bench/README.md` for the
-measured crossovers. Check with `tests/check_auto.cpp` (set `GI_AUTO_DEBUG=1`
-to print the probe).
+`gi_context_auto()` selects compensated FP32. `gi_context_auto_mode(mode)`
+calibrates the requested FP32, compensated or integer mode; automatic
+`gi_build_sum` rejects a mismatched mode. V2 probes uniform and compact-cluster
+layouts at four target densities and estimates a new index's density from a
+small deterministic sample of distinct observation pairs. Both CPU and GPU
+indexes are lazy; selection includes their measured build cost, amortized only
+when the caller supplies `gi_set_expected_queries(index, count)` (default one).
+Tiny CPU queries with only one row chunk bypass redundant parallel selection.
+
+`gi_last_backend` records the chosen backend. V2 cache APIs are
+`gi_selector_probe`/`gi_set_selector_probe` (48 values), plus CPU/GPU build-time
+profiles. Cache keys must include selector version, arithmetic mode, hardware,
+toolchain and CPU allocation. The legacy 24-value getter remains memory-safe;
+its setter rejects old caches. Startup calibration has measurable cost, not a
+fixed sub-second guarantee. Reuse contexts; use an explicit backend when a
+one-shot workload cannot amortize calibration.
+
+See [selector audit and experiment protocol](bench/SELECTOR_AUDIT.md) for laptop
+results and the matching A100 Slurm launcher. `automatic_selector` is registered
+with CTest with assertions enabled in Release; it runs in builds that include the
+radius adapter. Portable CI configurations that disable that adapter do not run
+this integration test. The A100 launcher runs the complete native suite first.
 
 ## CUDA on Linux or Windows
 

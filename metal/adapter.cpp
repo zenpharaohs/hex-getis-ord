@@ -27,9 +27,10 @@ constexpr double kPi = 3.14159265358979323846;
 
 // Probe grid. Backend crossovers lie inside it, so choices interpolate measured
 // times; a fitted global model cannot identify a GPU's slope below saturation.
-constexpr int kSizes = 4, kKs = 2;
+constexpr int kSizes = 4, kKs = 4;
 constexpr double kProbeN[kSizes] = {200, 2000, 20000, 200000};
-constexpr double kProbeK[kKs] = {16, 256};
+constexpr double kProbeK[kKs] = {4, 64, 1024, 16384};
+double probe_k(int size,int density) { return std::min(kProbeK[density], .75*kProbeN[size]); }
 constexpr int kHostSizes = 3;   // host backends skip 200,000 sites; extrapolated linearly
 
 struct Probe {
@@ -46,11 +47,21 @@ struct Probe {
         double ln[kSizes], lt[kSizes];
         int m = 0;
         for (int i=0; i<kSizes; ++i) {
-            const double t0 = t[b][i][0], t1 = t[b][i][1];
-            if (!(t0 > 0 && t1 > 0)) continue;
-            const double slope = std::clamp(std::log(t1/t0)/std::log(kProbeK[1]/kProbeK[0]), 0., 1.);
-            ln[m] = std::log(kProbeN[i]);
-            lt[m++] = std::log(t0) + slope*std::log(std::max(k, 1.)/kProbeK[0]);
+            double ks[kKs], ts[kKs]; int count=0;
+            for(int j=0;j<kKs;++j) if(t[b][i][j]>0 &&
+                (!count || probe_k(i,j)>ks[count-1])) {
+                ks[count]=probe_k(i,j); ts[count++]=t[b][i][j];
+            }
+            if(!count) continue;
+            double estimate=ts[0];
+            if(count>1) {
+            int right=1;
+                while(right<count-1 && k>ks[right]) ++right;
+                double slope=std::clamp(std::log(ts[right]/ts[right-1])/
+                                       std::log(ks[right]/ks[right-1]),0.,1.);
+                estimate=ts[right-1]*std::pow(std::max(k,1.)/ks[right-1],slope);
+            }
+            ln[m]=std::log(kProbeN[i]); lt[m++]=std::log(estimate);
         }
         if (!m) return INFINITY;
         const double x = std::log(std::max(n, 1.));
@@ -69,6 +80,9 @@ struct Shared {
     bool automatic = false;
     int threads = 1;                   // explicit host contexts
     Probe probe;
+    int mode=1;
+    double gpu_build[kSizes]{};
+    double host_build[kSizes]{};
     ~Shared() { hx_radius_close_context(host); hx_radius_close_context(gpu); }
 };
 
@@ -97,42 +111,69 @@ double time_query(HxRadiusIndex* index, double radius, std::vector<int>& counts,
 
 using IndexPtr = std::unique_ptr<HxRadiusIndex, void(*)(HxRadiusIndex*)>;
 
-// Uniform synthetic sites in the unit square, compensated sums, radius chosen
-// for the target mean neighbors. About half a second on an M5 Max.
-void calibrate(Shared& s) {
-    uint64_t seed = 20261211;
-    for (int i=0; i<kSizes; ++i) {
-        const int n = int(kProbeN[i]);
-        const bool host = i < kHostSizes;
-        if (!host && !s.gpu) break;
-        std::vector<double> xy(2*n), v(n), sums(n);
-        std::vector<int> counts(n);
-        for (double& x : xy) x = unit(seed);
-        for (double& x : v) x = unit(seed) - .5;
-        const double spacing = std::sqrt(8./n);
-        IndexPtr h(host ? hx_radius_build(s.host, xy.data(), v.data(), n, spacing, 8, HX_RADIUS_COMPENSATED, nullptr)
-                        : nullptr, hx_radius_free);
-        IndexPtr g(s.gpu ? hx_radius_build(s.gpu, xy.data(), v.data(), n, spacing, 8, HX_RADIUS_COMPENSATED, nullptr)
-                         : nullptr, hx_radius_free);
-        if ((host && !h) || (s.gpu && !g)) throw std::runtime_error(hx_radius_error());
-        for (int j=0; j<kKs; ++j) {
-            const double r = std::sqrt(kProbeK[j]/(kPi*n));
-            if (h) {
-                hx_radius_set_index_threads(h.get(), 1);
-                s.probe.t[GI_BACKEND_ONE][i][j] = time_query(h.get(), r, counts, sums);
-                hx_radius_set_index_threads(h.get(), 0);
-                s.probe.t[GI_BACKEND_ALL][i][j] = time_query(h.get(), r, counts, sums);
-            }
-            if (g) s.probe.t[GI_BACKEND_GPU][i][j] = time_query(g.get(), r, counts, sums);
+// A deterministic sample of distinct-index pairs. It estimates geometric
+// density without constructing an O(n^2) graph; no inferential PRNG stream used.
+std::vector<double> pair_distances(const double *xy,int n,int anchors,int refs) {
+    uint64_t seed=20261212;
+    std::vector<double> d; d.reserve(anchors*refs);
+    for(int a=0;a<anchors;++a) {
+        int i=int(splitmix(seed)%uint64_t(n));
+        for(int r=0;r<refs;++r) {
+            int j=int(splitmix(seed)%uint64_t(n-1)); if(j>=i) ++j;
+            double x=xy[2*i]-xy[2*j],y=xy[2*i+1]-xy[2*j+1];
+            d.push_back(x*x+y*y);
         }
     }
-    if (std::getenv("GI_AUTO_DEBUG")) {
-        const char* names[] = {"one", "all", "gpu"};
-        for (int b=0; b<3; ++b) for (int i=0; i<kSizes; ++i)
-            std::fprintf(stderr, "probe %s n=%g: k=16 %.3g ms, k=256 %.3g ms\n", names[b], kProbeN[i],
-                         s.probe.t[b][i][0]*1e3, s.probe.t[b][i][1]*1e3);
-    }
+    std::sort(d.begin(),d.end()); return d;
 }
+
+// Calibrate the requested arithmetic on uniform and compact-cluster layouts.
+// Store the slower time per cell: a conservative envelope, not a fitted optimum.
+void calibrate(Shared& s) {
+    uint64_t seed=20261211;
+    for(int i=0;i<kSizes;++i) {
+        int n=int(kProbeN[i]); bool host=i<kHostSizes;
+        if(!host && !s.gpu) break;
+        for(int layout=0;layout<2;++layout) {
+            std::vector<double> xy(2*n),v(n),sums(n),centers(16);
+            std::vector<int> counts(n);
+            for(double &c:centers) c=.1+.8*unit(seed);
+            for(int j=0;j<n;++j) {
+                int cluster=int(splitmix(seed)%8);
+                for(int axis=0;axis<2;++axis)
+                    xy[2*j+axis]=layout ? centers[2*cluster+axis]+.1*(unit(seed)-.5) : unit(seed);
+                v[j]=s.mode==2 ? double(splitmix(seed)%31) : unit(seed)-.5;
+            }
+            double spacing=std::sqrt(8./n);
+            auto distances=pair_distances(xy.data(),n,256,1024);
+            auto host_start=Clock::now();
+            IndexPtr h(host ? hx_radius_build(s.host,xy.data(),v.data(),n,spacing,8,
+                         static_cast<HxRadiusPrecision>(s.mode),nullptr) : nullptr,hx_radius_free);
+            if(h) s.host_build[i]=std::max(s.host_build[i],std::chrono::duration<double>(Clock::now()-host_start).count());
+            auto start=Clock::now();
+            IndexPtr g(s.gpu ? hx_radius_build(s.gpu,xy.data(),v.data(),n,spacing,8,
+                         static_cast<HxRadiusPrecision>(s.mode),nullptr) : nullptr,hx_radius_free);
+            if(g) s.gpu_build[i]=std::max(s.gpu_build[i],std::chrono::duration<double>(Clock::now()-start).count());
+            if((host && !h) || (s.gpu && !g)) throw std::runtime_error(hx_radius_error());
+            for(int j=0;j<kKs;++j) {
+                size_t q=size_t((probe_k(i,j)-1)/(n-1)*distances.size());
+                double radius=std::sqrt(distances[std::min(q,distances.size()-1)]);
+                auto record_time=[&](int backend,HxRadiusIndex *index) {
+                    double elapsed=time_query(index,radius,counts,sums);
+                    double &slot=s.probe.t[backend][i][j];
+                    slot=std::isnan(slot) ? elapsed : std::max(slot,elapsed);
+                };
+                if(h) {
+                    hx_radius_set_index_threads(h.get(),1); record_time(GI_BACKEND_ONE,h.get());
+                    hx_radius_set_index_threads(h.get(),0); record_time(GI_BACKEND_ALL,h.get());
+                }
+                if(g) record_time(GI_BACKEND_GPU,g.get());
+            }
+        }
+    }
+    s.host_build[3]=s.host_build[2]*10;
+}
+
 }
 
 struct GiContext {
@@ -148,7 +189,9 @@ struct GiIndex {
     int last = -1;
     // Automatic mode only: inputs for the lazy GPU build and the density model.
     std::vector<double> xy, payload;
-    double spacing = 0, area = 0, density_ratio = 1;
+    double spacing = 0, area = 0;
+    std::vector<double> density_distances;
+    int64_t expected_queries=1;
     int workers = 1, mode = 0;
     ~GiIndex() { hx_radius_free(host); hx_radius_free(gpu); }
 };
@@ -172,12 +215,13 @@ GiContext* gi_context(int host) {
     }
 }
 
-GiContext* gi_context_auto() {
+GiContext* gi_context_auto_mode(int mode) {
     try {
         auto ctx = std::make_unique<GiContext>();
         ctx->shared = std::make_shared<Shared>();
         Shared& s = *ctx->shared;
-        s.automatic = true;
+        if(mode<0 || mode>2) throw std::invalid_argument("Invalid automatic precision mode");
+        s.automatic = true; s.mode=mode;
         s.host = hx_radius_context(HX_RADIUS_HOST);
         if (!s.host) {
             record(hx_radius_error());
@@ -192,6 +236,30 @@ GiContext* gi_context_auto() {
     }
 }
 
+GiContext* gi_context_auto() { return gi_context_auto_mode(1); }
+const char* gi_selector_version() { return "radius-selector-v2-mode-layout-cold-density"; }
+int gi_build_probe(GiContext* ctx,double *times) {
+    if(!ctx || !ctx->shared->automatic || !times) return 0;
+    std::copy(ctx->shared->gpu_build,ctx->shared->gpu_build+kSizes,times); return 1;
+}
+int gi_set_build_probe(GiContext* ctx,const double *times) {
+    if(!ctx || !ctx->shared->automatic || !times) return 0;
+    for(int i=0;i<kSizes;++i) if(!std::isfinite(times[i]) || times[i]<0) return 0;
+    std::copy(times,times+kSizes,ctx->shared->gpu_build); return 1;
+}
+int gi_host_build_probe(GiContext* ctx,double *times) {
+    if(!ctx || !ctx->shared->automatic || !times) return 0;
+    std::copy(ctx->shared->host_build,ctx->shared->host_build+kSizes,times); return 1;
+}
+int gi_set_host_build_probe(GiContext* ctx,const double *times) {
+    if(!ctx || !ctx->shared->automatic || !times) return 0;
+    for(int i=0;i<kSizes;++i) if(!std::isfinite(times[i]) || times[i]<0) return 0;
+    std::copy(times,times+kSizes,ctx->shared->host_build); return 1;
+}
+int gi_set_expected_queries(GiIndex* index,int64_t queries) {
+    if(!index || queries<1) return 0;
+    index->expected_queries=queries; return 1;
+}
 void gi_close_context(GiContext* ctx) { delete ctx; }
 
 int gi_set_threads(GiContext* ctx, int threads) {
@@ -216,7 +284,7 @@ int gi_set_threads(GiContext* ctx, int threads) {
     return 1;
 }
 
-int gi_backend_probe(GiContext* ctx, double* times) {
+int gi_selector_probe(GiContext* ctx, double* times) {
     if (!ctx || !times) {
         record("Missing Gi* context or probe array");
         return 0;
@@ -227,7 +295,7 @@ int gi_backend_probe(GiContext* ctx, double* times) {
     return 1;
 }
 
-int gi_set_backend_probe(GiContext* ctx, const double* times) {
+int gi_set_selector_probe(GiContext* ctx, const double* times) {
     if (!ctx || !times) {
         record("Missing Gi* context or probe array");
         return 0;
@@ -258,6 +326,21 @@ int gi_set_backend_probe(GiContext* ctx, const double* times) {
     return 1;
 }
 
+// Preserve the old 24-value read ABI. Old cached tables must not silently
+// become v2 profiles, and no old caller may receive a 48-value buffer write.
+int gi_backend_probe(GiContext* ctx,double *times) {
+    if(!ctx || !times) return 0;
+    const Probe& p=ctx->shared->probe;
+    for(int b=0;b<3;++b) for(int i=0;i<kSizes;++i) for(int k=0;k<2;++k)
+        times[(b*4+i)*2+k]=std::isfinite(p.t[b][i][0]) ?
+            p.predict(b,kProbeN[i],k ? 256 : 16) : NAN;
+    return 1;
+}
+int gi_set_backend_probe(GiContext*,const double*) {
+    record("V1 probe cache rejected: use versioned gi_set_selector_probe and gi_set_build_probe");
+    return 0;
+}
+
 void gi_free(GiIndex* index) { delete index; }
 
 int gi_last_backend(GiIndex* index) { return index ? index->last : -1; }
@@ -271,6 +354,7 @@ GiIndex* gi_build_sum(GiContext* ctx, const double* xy, const double* values,
         auto index = std::make_unique<GiIndex>();
         index->shared = ctx->shared;
         Shared& s = *ctx->shared;
+        if(s.automatic && mode!=s.mode) throw std::invalid_argument("Automatic precision mismatch: use gi_context_auto_mode");
         index->population = hex_getis_ord::population(values, n);
         index->integer = mode == HX_RADIUS_INTEGER;
         std::vector<double> centered;
@@ -281,12 +365,11 @@ GiIndex* gi_build_sum(GiContext* ctx, const double* xy, const double* values,
         const double* payload = index->integer ? values : centered.data();
         auto preparation = Clock::now() - start;
         HxRadiusContext* target = s.host ? s.host : s.gpu;
-        index->host = hx_radius_build(target, xy, payload, n, spacing, workers,
-                                      static_cast<HxRadiusPrecision>(mode), phases);
-        if (!index->host) {
-            record(hx_radius_error());
-            return nullptr;
-        }
+        if(!s.automatic) {
+            index->host=hx_radius_build(target,xy,payload,n,spacing,workers,
+                                       static_cast<HxRadiusPrecision>(mode),phases);
+            if(!index->host) { record(hx_radius_error()); return nullptr; }
+        } else if(phases) std::fill(phases,phases+4,0.);
         if (s.automatic) {
             index->xy.assign(xy, xy + 2*static_cast<size_t>(n));
             index->payload.assign(payload, payload + n);
@@ -297,6 +380,7 @@ GiIndex* gi_build_sum(GiContext* ctx, const double* xy, const double* values,
                 y0 = std::min(y0, xy[2*i+1]); y1 = std::max(y1, xy[2*i+1]);
             }
             index->area = (x1 - x0)*(y1 - y0);
+            if(n>256) index->density_distances=pair_distances(xy,n,32,256);
         }
         if (phases) phases[0] += std::chrono::duration<double>(preparation).count();
         return index.release();
@@ -308,7 +392,8 @@ GiIndex* gi_build_sum(GiContext* ctx, const double* xy, const double* values,
 
 GiIndex* gi_build(GiContext* ctx, const double* xy, const double* values, int n,
                   double spacing, int workers, double* phases) {
-    return gi_build_sum(ctx, xy, values, n, spacing, workers, HX_RADIUS_FP32, phases);
+    return gi_build_sum(ctx, xy, values, n, spacing, workers,
+        ctx && ctx->shared->automatic ? ctx->shared->mode : HX_RADIUS_FP32, phases);
 }
 
 namespace {
@@ -317,8 +402,10 @@ namespace {
 double expected_neighbors(const GiIndex& g, double radius) {
     const double n = double(g.population.size);
     if (!(g.area > 0)) return n;
-    const double share = std::min(1., kPi*radius*radius/g.area);
-    return std::min(n, 1 + (n - 1)*share*g.density_ratio);
+    auto &d=g.density_distances;
+    size_t hits=size_t(std::upper_bound(d.begin(),d.end(),radius*radius)-d.begin());
+    if(hits) return std::min(n,1+(n-1)*double(hits)/d.size());
+    return std::min(n,1+(n-1)*std::min(1.,kPi*radius*radius/g.area));
 }
 
 int choose(const GiIndex& g, double radius) {
@@ -328,7 +415,22 @@ int choose(const GiIndex& g, double radius) {
     double cost = INFINITY;
     for (int b=0; b<3; ++b) {
         if (b == GI_BACKEND_GPU && !s.gpu) continue;
-        const double t = s.probe.predict(b, n, k);
+        if (b == GI_BACKEND_ALL && n<=256) continue; // same single row chunk as serial
+        double t = s.probe.predict(b, n, k);
+        if((b==GI_BACKEND_GPU && !g.gpu) || (b!=GI_BACKEND_GPU && !g.host)) {
+            const double* builds=b==GI_BACKEND_GPU ? s.gpu_build : s.host_build;
+            int right=1; while(right<kSizes-1 && n>kProbeN[right]) ++right;
+            double cost;
+            if(n<=kProbeN[0]) cost=builds[0];
+            else if(n>=kProbeN[kSizes-1]) cost=builds[kSizes-1]*n/kProbeN[kSizes-1];
+            else {
+                double mix=(std::log(n)-std::log(kProbeN[right-1]))/
+                           (std::log(kProbeN[right])-std::log(kProbeN[right-1]));
+                cost=std::exp((1-mix)*std::log(std::max(builds[right-1],1e-12))+
+                                  mix*std::log(std::max(builds[right],1e-12)));
+            }
+            t+=cost/std::max<int64_t>(1,g.expected_queries);
+        }
         if (t < cost) { cost = t; best = b; }
     }
     return best < 0 ? GI_BACKEND_ALL : best;
@@ -355,8 +457,16 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
                     if (!index->gpu) throw std::runtime_error(hx_radius_error());
                 }
                 use = index->gpu;
-            } else if (!hx_radius_set_index_threads(index->host, backend == GI_BACKEND_ONE ? 1 : 0)) {
-                throw std::runtime_error(hx_radius_error());
+            } else {
+                if(!index->host) {
+                    index->host=hx_radius_build(s.host,index->xy.data(),index->payload.data(),
+                        int(index->population.size),index->spacing,index->workers,
+                        static_cast<HxRadiusPrecision>(index->mode),nullptr);
+                    if(!index->host) throw std::runtime_error(hx_radius_error());
+                }
+                if(!hx_radius_set_index_threads(index->host,backend==GI_BACKEND_ONE ? 1 : 0))
+                    throw std::runtime_error(hx_radius_error());
+                use=index->host;
             }
         } else {
             backend = s.host ? (s.threads == 1 ? GI_BACKEND_ONE : GI_BACKEND_ALL) : GI_BACKEND_GPU;
@@ -368,15 +478,8 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
         if (stats) *stats = {profile.pair_checks, profile.resumed_rows, profile.passes,
                              profile.traversal_seconds, profile.correction_seconds};
         const auto& p = index->population;
-        if (s.automatic) {
-            const double n = double(p.size);
-            const double share = index->area > 0 ? std::min(1., kPi*radius*radius/index->area) : 0;
-            if ((n - 1)*share > .5) {
-                double total = 0;
-                for (std::size_t i=0; i<p.size; ++i) total += counts[i];
-                index->density_ratio = std::clamp((total/n - 1)/((n - 1)*share), .02, 1e4);
-            }
-        }
+        if(s.automatic && index->expected_queries>1) --index->expected_queries;
+
         for (std::size_t i=0; i<p.size; ++i) {
             const double sum = index->integer ? z[i] - counts[i]*p.mean : z[i];
             z[i] = hex_getis_ord::z_score(p, counts[i], sum);
