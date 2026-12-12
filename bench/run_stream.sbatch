@@ -39,3 +39,13 @@ ctest --test-dir "$run/native" --output-on-failure
     --sizes 2000 20000 --layouts uniform corridor --queries 64 --invalidate-every 8 \
     --repetitions 2 --sample 32 --mode 1 "$@"
 printf 'Finished: %s/streams/stream.json\n' "$run"
+
+# A second, focused horizon checks learning beyond the conservative startup prior.
+long_queries="${STREAM_LONG_QUERIES:-512}"
+[[ "$long_queries" =~ ^[0-9]+$ ]]
+if (( long_queries > 0 )); then
+    "$python" bench/stream_audit.py --library "$run/native/libgistar.so" --out "$run/streams-long" \
+        --sizes 20000 --layouts uniform --scenarios fixed changing --queries "$long_queries" \
+        --policies serial parallel gpu stream_unknown stream_known --repetitions 2 --sample 16 --mode 1
+    printf 'Finished long streams: %s/streams-long/stream.json\n' "$run"
+fi

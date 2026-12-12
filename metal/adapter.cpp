@@ -1,6 +1,8 @@
 #include "gistar.h"
 #include "gistar.hpp"
 #include "hexcore_radius.h"
+#include "thread_budget.h"
+#include "stream_policy.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -89,6 +91,8 @@ struct Shared {
     bool injected=false;
     std::string cache_key;
     GiCalibrationStats calibration{};
+    hex_getis_ord::StreamPolicy stream;
+    std::string allocation_key;
     double gpu_build[kSizes]{};
     double host_build[kSizes]{};
     ~Shared() { hx_radius_close_context(host); hx_radius_close_context(gpu); }
@@ -116,6 +120,7 @@ double elapsed(Clock::time_point start) { return std::chrono::duration<double>(C
 
 void initialize(Shared& s) {
     if(s.initialized) return;
+    auto device_start=Clock::now();
         s.gpu = hx_radius_context(GI_RADIUS_BACKEND);  // absent GPU: host backends only
         char host_key[256],gpu_key[256];
         if(hx_radius_runtime_key(s.host,host_key,sizeof(host_key)) &&
@@ -131,6 +136,11 @@ void initialize(Shared& s) {
             }
         }
     s.initialized=true;
+    if(s.stream.enabled) {
+        double t=elapsed(device_start);
+        s.stream.initialization_seconds+=t; s.stream.exploration_spent+=t;
+        ++s.stream.initializations;
+    }
 }
 
 uint64_t splitmix(uint64_t& s) {
@@ -309,9 +319,34 @@ GiContext* gi_context_auto_mode(int mode) {
 }
 
 GiContext* gi_context_auto() { return gi_context_auto_mode(1); }
-const char* gi_selector_version() { return "radius-selector-v3-staged-process-cache"; }
+const char* gi_selector_version() { return "radius-selector-v4-stream-lifetime"; }
+GiContext* gi_context_stream_mode(int mode,int64_t expected_queries) {
+    if(expected_queries<0) { record("Negative stream query hint"); return nullptr; }
+    auto* ctx=gi_context_auto_mode(mode);
+    if(ctx) { ctx->shared->stream.enabled=true; ctx->shared->stream.set_remaining(expected_queries); }
+    return ctx;
+}
+GiContext* gi_context_stream(int64_t expected_queries) { return gi_context_stream_mode(1,expected_queries); }
+int gi_set_stream_expected_queries(GiContext* ctx,int64_t queries) {
+    if(!ctx || !ctx->shared->stream.enabled || queries<0) return 0;
+    ctx->shared->stream.set_remaining(queries); return 1;
+}
+int gi_set_stream_startup_estimate(GiContext* ctx,double seconds) {
+    if(!ctx || !ctx->shared->stream.enabled || !std::isfinite(seconds) || seconds<0) return 0;
+    ctx->shared->stream.startup_estimate=seconds; return 1;
+}
+int gi_stream_stats(GiContext* ctx,GiStreamStats* out) {
+    if(!ctx || !out || !ctx->shared->stream.enabled) return 0;
+    const auto& s=*ctx->shared; const auto& p=s.stream;
+    *out={p.queries,p.serial_queries,p.parallel_queries,p.gpu_queries,p.exploration_queries,
+          p.indexes,p.initializations,p.allocation_resets,p.known ? p.remaining : -1,
+          p.baseline_work,p.exploration_spent,p.initialization_seconds,p.startup_estimate,
+          uint64_t(p.cells.size()),s.initialized ? int(s.gpu!=nullptr) : -1};
+    return 1;
+}
+
 int gi_calibrate(GiContext* ctx,int stage) {
-    if(!ctx || !ctx->shared->automatic || stage<1 || stage>2) return 0;
+    if(!ctx || !ctx->shared->automatic || ctx->shared->stream.enabled || stage<1 || stage>2) return 0;
     try { initialize(*ctx->shared); calibrate(*ctx->shared,stage); return 1; }
     catch(const std::exception& e) { record(e.what()); return 0; }
 }
@@ -328,7 +363,7 @@ int gi_build_probe(GiContext* ctx,double *times) {
     std::copy(ctx->shared->gpu_build,ctx->shared->gpu_build+kSizes,times); return 1;
 }
 int gi_set_build_probe(GiContext* ctx,const double *times) {
-    if(!ctx || !ctx->shared->automatic || !times) return 0;
+    if(!ctx || !ctx->shared->automatic || ctx->shared->stream.enabled || !times) return 0;
     for(int i=0;i<kSizes;++i) if(!std::isfinite(times[i]) || times[i]<0) return 0;
     std::copy(times,times+kSizes,ctx->shared->gpu_build); return 1;
 }
@@ -337,7 +372,7 @@ int gi_host_build_probe(GiContext* ctx,double *times) {
     std::copy(ctx->shared->host_build,ctx->shared->host_build+kSizes,times); return 1;
 }
 int gi_set_host_build_probe(GiContext* ctx,const double *times) {
-    if(!ctx || !ctx->shared->automatic || !times) return 0;
+    if(!ctx || !ctx->shared->automatic || ctx->shared->stream.enabled || !times) return 0;
     for(int i=0;i<kSizes;++i) if(!std::isfinite(times[i]) || times[i]<0) return 0;
     std::copy(times,times+kSizes,ctx->shared->host_build); return 1;
 }
@@ -390,6 +425,7 @@ int gi_set_selector_probe(GiContext* ctx, const double* times) {
         record("Backend probes apply to automatic contexts");
         return 0;
     }
+    if(s.stream.enabled) { record("Stream contexts learn from real queries; injected grid profiles are unsupported"); return 0; }
     initialize(s);
     Probe p;
     for (int b=0; b<3; ++b) for (int i=0; i<kSizes; ++i) for (int j=0; j<kKs; ++j) {
@@ -466,9 +502,10 @@ GiIndex* gi_build_sum(GiContext* ctx, const double* xy, const double* values,
                 y0 = std::min(y0, xy[2*i+1]); y1 = std::max(y1, xy[2*i+1]);
             }
             index->area = (x1 - x0)*(y1 - y0);
-            if(n>256) index->density_distances=pair_distances(xy,n,32,256);
+            if(n>256) index->density_distances=pair_distances(xy,n,n<=2000 ? 8 : 32,n<=2000 ? 32 : 256);
         }
         if (phases) phases[0] += std::chrono::duration<double>(preparation).count();
+        if(ctx->shared->stream.enabled) ++ctx->shared->stream.indexes;
         return index.release();
     } catch (const std::exception& e) {
         record(e.what());
@@ -507,7 +544,7 @@ double build_cost(const double* builds,double n) {
 int choose(const GiIndex& g, double radius) {
     const Shared& s=*g.shared;
     const double n=double(g.population.size), k=expected_neighbors(g,radius);
-    if(!s.initialized && !s.injected) return GI_BACKEND_ONE;
+    if(!s.initialized && !s.injected) return n>256 && hx_host_threads(0)>1 ? GI_BACKEND_ALL : GI_BACKEND_ONE;
     if(n<=256 && !s.injected) return GI_BACKEND_ONE;
     const double host_setup=g.host ? 0 : build_cost(s.host_build,n);
     const double gpu_setup=g.gpu ? 0 : build_cost(s.gpu_build,n);
@@ -524,7 +561,7 @@ int choose(const GiIndex& g, double radius) {
         } else t+=host_setup/remaining;
         if(t<cost) { cost=t; best=b; }
     }
-    return best<0 ? GI_BACKEND_ONE : best;
+    return best<0 ? (n>256 && hx_host_threads(0)>1 ? GI_BACKEND_ALL : GI_BACKEND_ONE) : best;
 }
 
 double refinement_cost(const Shared& s) {
@@ -551,8 +588,29 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
         Shared& s = *index->shared;
         HxRadiusIndex* use = index->host;
         int backend;
+        bool exploring=false;
+        double stream_k=0;
         if (s.automatic) {
             if (!(radius >= 0) || !std::isfinite(radius)) throw std::invalid_argument("Invalid radius");
+            if(s.stream.enabled) {
+                char key[256];
+                if(!hx_radius_runtime_key(s.host,key,sizeof(key))) throw std::runtime_error("Cannot identify CPU allocation");
+                if(!s.allocation_key.empty() && s.allocation_key!=key) s.stream.reset_allocation();
+                s.allocation_key=key;
+                const double n=double(index->population.size);
+                stream_k=expected_neighbors(*index,radius);
+                backend=n>256 && hx_host_threads(0)>1 ? GI_BACKEND_ALL : GI_BACKEND_ONE;
+                if(n>256) {
+                    bool ready=s.initialized;
+                    if(s.gpu && s.stream.prefer_gpu(n,stream_k,index->expected_queries,index->host,index->gpu))
+                        backend=GI_BACKEND_GPU;
+                    else if((!s.initialized || s.gpu) &&
+                            s.stream.explore(n,stream_k,ready,index->host,index->gpu)) {
+                        initialize(s);
+                        if(s.gpu) { backend=GI_BACKEND_GPU; exploring=true; }
+                    }
+                }
+            } else {
             if(!s.injected && index->population.size>256 &&
                (s.initialized || index->population.size>2000 || index->expected_queries>=64)) {
                 initialize(s);
@@ -568,20 +626,28 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
                    saving*index->expected_queries>=3*refinement_cost(s)) calibrate(s,2);
             }
             backend = choose(*index, radius);
+            }
             if (backend == GI_BACKEND_GPU) {
                 if (!index->gpu) {
+                    auto build_start=Clock::now();
                     index->gpu = hx_radius_build(s.gpu, index->xy.data(), index->payload.data(),
                         int(index->population.size), index->spacing, index->workers,
                         static_cast<HxRadiusPrecision>(index->mode), nullptr);
                     if (!index->gpu) throw std::runtime_error(hx_radius_error());
+                    if(s.stream.enabled) {
+                        double t=elapsed(build_start); s.stream.build(double(index->population.size)).gpu.add(t);
+                        if(exploring) s.stream.exploration_spent+=t;
+                    }
                 }
                 use = index->gpu;
             } else {
                 if(!index->host) {
+                    auto build_start=Clock::now();
                     index->host=hx_radius_build(s.host,index->xy.data(),index->payload.data(),
                         int(index->population.size),index->spacing,index->workers,
                         static_cast<HxRadiusPrecision>(index->mode),nullptr);
                     if(!index->host) throw std::runtime_error(hx_radius_error());
+                    if(s.stream.enabled) s.stream.build(double(index->population.size)).cpu.add(elapsed(build_start));
                 }
                 if(!hx_radius_set_index_threads(index->host,backend==GI_BACKEND_ONE ? 1 : 0))
                     throw std::runtime_error(hx_radius_error());
@@ -591,8 +657,10 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
             backend = s.host ? (s.threads == 1 ? GI_BACKEND_ONE : GI_BACKEND_ALL) : GI_BACKEND_GPU;
         }
         HxRadiusStats profile{};
+        auto query_start=Clock::now();
         if (!hx_radius_query(use, radius, counts, z, stats ? &profile : nullptr))
             throw std::runtime_error(hx_radius_error());
+        if(s.stream.enabled) s.stream.observe(double(index->population.size),stream_k,backend,elapsed(query_start),exploring);
         index->last = backend;
         if (stats) *stats = {profile.pair_checks, profile.resumed_rows, profile.passes,
                              profile.traversal_seconds, profile.correction_seconds};

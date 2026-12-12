@@ -141,3 +141,9 @@ automatic policies, with sampled independent FP64 score checks and complete coun
 vector comparisons. This is a benchmark of the current policy, not a new adaptive
 selector or a batched GPU submission API. The [hypergeometric extraction proposal](bench/HYPERGEOMETRIC_EXTRACTION.md)
 separates reusable count sampling from the spatial/clinical null wrapper.
+
+
+[Stream selector v4](bench/STREAM_SELECTOR.md) now implements that explicit
+lifetime distinction: context-local online timings, parallel CPU fallback,
+actual-work GPU trials, and separate index rebuild amortization. The ordinary
+automatic API remains available; neither path alters scores or null inference.

@@ -61,6 +61,13 @@ The test compares counts and analytic z-scores for every site at three radii, in
 
 ## Automatic backend selection
 
+Use [`gi_context_stream_mode(mode, expected_queries)`](bench/STREAM_SELECTOR.md)
+for a context serving a stream of indexes/queries. It learns from actual work,
+uses parallel CPU for small jobs, and separately accounts for context and index
+lifetimes. Zero means an unknown context horizon. The ordinary automatic API
+below retains its explicit staged-calibration behavior.
+
+
 `gi_context_auto()` selects compensated FP32. `gi_context_auto_mode(mode)`
 calibrates the requested FP32, compensated or integer mode; automatic
 `gi_build_sum` rejects a mismatched mode. Full profiles probe uniform and compact-cluster

@@ -2,6 +2,7 @@
 // with an explicit serial host context. Build against libgistar (Metal or CUDA
 // build, or a host-only build where the GPU row is NaN).
 #include "gistar.h"
+#include "thread_budget.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -34,7 +35,7 @@ int main() {
         for(int i=0;i<2000;++i) { xy[2*i]=i%50; xy[2*i+1]=i/50; v[i]=i%31; }
         auto *a=gi_build(aut,xy.data(),v.data(),2000,1,1,nullptr); assert(a);
         assert(gi_set_expected_queries(a,6) && gi_score(a,.1,c.data(),z.data()));
-        assert(gi_last_backend(a)==GI_BACKEND_ONE);
+        assert(gi_last_backend(a)==(hx_host_threads(0)>1 ? GI_BACKEND_ALL : GI_BACKEND_ONE));
         assert(gi_calibration_stats(aut,&fresh) && fresh.stage==0 && fresh.query_calls[0]==0);
         gi_free(a);
     }

@@ -27,7 +27,7 @@ from calibration_audit import bind, snapshot
 from sampled_fp64 import direct_rows, sample_ids
 from selector_audit import configuration
 
-POLICIES = ('serial', 'parallel', 'gpu', 'auto_default', 'auto_hint', 'auto_warm')
+POLICIES = ('serial', 'parallel', 'gpu', 'auto_default', 'auto_hint', 'auto_warm', 'stream_unknown', 'stream_known')
 SCENARIOS = ('fixed', 'changing', 'invalidating', 'profile-reset')
 
 
@@ -97,7 +97,28 @@ def native_api(library):
     api.gi_free.argtypes = [ct.c_void_p]
     api.gi_free.restype = None
     api.gi_close_context.restype = None
+    api.gi_context_stream_mode.argtypes=[ct.c_int,ct.c_int64]
+    api.gi_context_stream_mode.restype=ct.c_void_p
+    api.gi_set_stream_startup_estimate.argtypes=[ct.c_void_p,ct.c_double]
+    api.gi_set_stream_startup_estimate.restype=ct.c_int
+    api.gi_stream_stats.argtypes=[ct.c_void_p,ct.POINTER(StreamStats)]
+    api.gi_stream_stats.restype=ct.c_int
     return api
+
+
+class StreamStats(ct.Structure):
+    _fields_=[(name,ct.c_uint64) for name in ('queries','serial_queries','parallel_queries',
+              'gpu_queries','exploration_queries','indexes_created','gpu_initializations','allocation_resets')]+[
+              ('remaining_queries',ct.c_int64)]+[(name,ct.c_double) for name in
+              ('baseline_work_seconds','exploration_seconds','gpu_initialization_seconds','startup_estimate_seconds')]+[
+              ('timing_cells',ct.c_uint64),('gpu_available',ct.c_int)]
+
+
+def stream_snapshot(api,ctx):
+    value=StreamStats()
+    if not api.gi_stream_stats(ctx,ct.byref(value)):
+        raise RuntimeError('Cannot read stream diagnostics')
+    return {name:getattr(value,name) for name,_ in StreamStats._fields_}
 
 
 def worker(config, policy, destination):
@@ -118,10 +139,11 @@ def worker(config, policy, destination):
     begin = perf_counter()
     api = native_api(cfg['library'])
     library_seconds = perf_counter()-begin
-    automatic = policy.startswith('auto_')
+    streaming = policy.startswith('stream_')
+    automatic = policy.startswith('auto_') or streaming
     ctx = index = None
     epoch = None
-    rows, contexts = [], []
+    rows, contexts, streams = [], [], []
     phases = Counter()
     totals = dict(contexts=0, index_builds=0, index_invalidations=0, profile_resets=0)
 
@@ -137,14 +159,23 @@ def worker(config, policy, destination):
         if ctx is not None:
             if automatic:
                 contexts.append(snapshot(api, ctx))
+                if streaming: streams.append(stream_snapshot(api,ctx))
             t = perf_counter(); api.gi_close_context(ctx)
             phases['context_close_seconds'] += perf_counter()-t
             ctx = None
 
-    def open_context():
+    def open_context(query):
         nonlocal ctx
         t = perf_counter()
-        ctx = api.gi_context_auto_mode(cfg['mode']) if automatic else api.gi_context(policy != 'gpu')
+        if streaming:
+            end=next((e['query'] for e in events[query+1:] if e['reset_profile']),len(events))
+            lifetime=end-query if policy=='stream_known' else 0
+            ctx=api.gi_context_stream_mode(cfg['mode'],lifetime)
+            if ctx and cfg.get('stream_startup_estimate') is not None:
+                if not api.gi_set_stream_startup_estimate(ctx,cfg['stream_startup_estimate']):
+                    raise RuntimeError('Invalid stream startup estimate')
+        else:
+            ctx = api.gi_context_auto_mode(cfg['mode']) if automatic else api.gi_context(policy != 'gpu')
         if not ctx:
             raise RuntimeError(api.gi_error().decode())
         if policy == 'parallel' and not api.gi_set_threads(ctx, 0):
@@ -160,14 +191,14 @@ def worker(config, policy, destination):
     try:
         start = perf_counter()
         api.gi_clear_calibration_cache()
-        open_context()
+        open_context(0)
         for event in events:
             if event['reset_profile']:
                 close_index(); close_context()
                 api.gi_clear_calibration_cache()
                 totals['profile_resets'] += 1
                 totals['index_invalidations'] += 1
-                open_context()
+                open_context(event['query'])
             if epoch != event['epoch']:
                 if index is not None:
                     totals['index_invalidations'] += 1
@@ -181,7 +212,7 @@ def worker(config, policy, destination):
                     raise RuntimeError(api.gi_error().decode())
                 epoch = event['epoch']
                 totals['index_builds'] += 1
-                if policy in ('auto_hint', 'auto_warm'):
+                if policy in ('auto_hint', 'auto_warm') or streaming:
                     if not api.gi_set_expected_queries(index, event['remaining_index_queries']):
                         raise RuntimeError('Invalid expected-query hint')
             t = perf_counter()
@@ -207,7 +238,7 @@ def worker(config, policy, destination):
     result = dict(status='completed_unvalidated', policy=policy, session_seconds=session_seconds,
                   library_load_seconds=library_seconds, output_allocation_seconds=allocation_seconds,
                   input_load_seconds=load_seconds, phases=dict(phases), totals=totals,
-                  queries=rows, calibration_contexts=contexts, count_sha256=count_hashes,
+                  queries=rows, calibration_contexts=contexts, stream_contexts=streams, count_sha256=count_hashes,
                   selector_version=api.gi_selector_version().decode())
     atomic_json(destination/'result.json', result)
 
@@ -251,7 +282,7 @@ def analyze_prefixes(case):
 def summary(report):
     print('Status:', report['status'])
     print('Session wall includes context, calibration, all builds/scores and teardown; validation is excluded.')
-    print('scenario layout n policy runs median_ms min_ms max_ms builds contexts probes sustained_cpu_break_even_query')
+    print('scenario layout n policy runs median_ms min_ms max_ms builds contexts probes stream_explorations sustained_cpu_break_even_query')
     for case in report['cases']:
         for policy in report['settings']['policies']:
             rows = [r for r in case['runs'] if r['policy'] == policy and r['status'] == 'passed']
@@ -262,10 +293,13 @@ def summary(report):
             print(case['scenario'], case['layout'], case['n'], policy, len(rows),
                   *(f'{x:.3f}' for x in (statistics.median(times), min(times), max(times))),
                   rows[0]['totals']['index_builds'], rows[0]['totals']['contexts'], probes,
+                  [sum(s['exploration_queries'] for s in row.get('stream_contexts',[])) for row in rows],
                   case.get('sustained_cpu_break_even_query',{}).get(policy))
 
 
 def run(args):
+    if args.stream_startup_estimate is not None and (not math.isfinite(args.stream_startup_estimate) or args.stream_startup_estimate<0):
+        raise ValueError('Finite nonnegative stream startup estimate required')
     if min(args.sizes) < 3 or min(args.queries, args.repetitions, args.sample, args.invalidate_every, args.workers) < 1:
         raise ValueError('Positive sizes, queries, repetitions, sample, interval and workers required')
     if len(set(args.policies)) != len(args.policies) or 'serial' not in args.policies:
@@ -277,7 +311,7 @@ def run(args):
     folder = Path(args.out).resolve(); folder.mkdir(parents=True,exist_ok=False)
     root = Path(__file__).resolve().parents[1]
     sources = ['bench/stream_audit.py','bench/calibration_audit.py','bench/selector_audit.py',
-               'bench/sampled_fp64.py','metal/adapter.cpp','metal/gistar.h',
+               'bench/sampled_fp64.py','metal/adapter.cpp','metal/gistar.h','metal/stream_policy.hpp',
                'third_party/hexcore/native/radius/thread_budget.h',
                'third_party/hexcore/native/radius/radius_cuda.cu','third_party/hexcore/native/radius/radius.mm']
     hashes = {p:digest(root/p) for p in sources}
@@ -322,7 +356,7 @@ def run(args):
                     oracle_scores[event['query'],j] = z
             oracle_seconds = perf_counter()-begin
             cfg = dict(library=str(Path(args.library).resolve()),n=n,events=events,inputs=str(case_folder/'inputs.npz'),
-                       sample_ids=ids,mode=args.mode,workers=args.workers)
+                       sample_ids=ids,mode=args.mode,workers=args.workers,stream_startup_estimate=args.stream_startup_estimate)
             atomic_json(case_folder/'config.json',cfg)
             case = dict(n=n,layout=layout,scenario=scenario,events=events,sample_ids=ids,
                         input_sha256=digest(case_folder/'inputs.npz'),input_preparation_seconds=preparation_seconds,
@@ -354,6 +388,15 @@ def run(args):
                         raise AssertionError('Incorrect index invalidation/reuse accounting')
                     if row['totals']['contexts'] != 1+sum(e['reset_profile'] for e in events):
                         raise AssertionError('Incorrect context reset accounting')
+                for row,_ in pending:
+                    if row['policy'].startswith('stream_'):
+                        diagnostics=row['stream_contexts']
+                        if sum(s['queries'] for s in diagnostics)!=len(events):
+                            raise AssertionError('Stream query accounting mismatch')
+                        if sum(s['indexes_created'] for s in diagnostics)!=row['totals']['index_builds']:
+                            raise AssertionError('Stream index accounting mismatch')
+                        if any(sum(c['query_calls']) for c in row['calibration_contexts']):
+                            raise AssertionError('Unexpected synthetic calibration in stream selector')
                 analyze_prefixes(case)
                 save()
                 print(json.dumps(dict(scenario=scenario,layout=layout,n=n,repetition=repetition,status='passed',
@@ -387,6 +430,7 @@ if __name__ == '__main__':
     parser.add_argument('--seed',type=int,default=20261212)
     parser.add_argument('--mode',type=int,choices=(0,1,2),default=1)
     parser.add_argument('--workers',type=int,default=8)
+    parser.add_argument('--stream-startup-estimate',type=float,default=None)
     parser.add_argument('--worker',help=argparse.SUPPRESS)
     parser.add_argument('--policy',choices=POLICIES,help=argparse.SUPPRESS)
     parser.add_argument('--destination',help=argparse.SUPPRESS)

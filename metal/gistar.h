@@ -13,7 +13,7 @@ void gi_close_context(GiContext *);
 // the serial verification path, 0 uses the available CPU budget (affinity/Slurm/environment limits). Results are
 // bitwise identical for every count; GPU backends ignore it. Returns 0 on error.
 int gi_set_threads(GiContext *, int threads);
-// Selector v3 calibrates one arithmetic mode on uniform and compact clusters,
+// The ordinary automatic selector calibrates one arithmetic mode on uniform and compact clusters,
 // at 200/2k/20k sites (CPU) and through 200k (GPU), and four target densities
 // 4/64/1024/16384 (capped at 0.75*n). Calibration cost is hardware-dependent.
 // The default automatic context uses compensated FP32 (mode 1). gi_build uses
@@ -22,6 +22,7 @@ int gi_set_threads(GiContext *, int threads);
 enum { GI_BACKEND_ONE=0, GI_BACKEND_ALL=1, GI_BACKEND_GPU=2, GI_PROBE_VALUES=24, GI_SELECTOR_PROBE_VALUES=48 };
 // Device initialization and calibration are lazy. <=256 sites always use CPU;
 // initially <=2k sites with fewer than 64 expected queries also skip probes.
+// Without probes, >256 sites use the available parallel CPU budget.
 // These are conservative bootstrap policy thresholds, not measured crossovers.
 // Stage 1 measures
 // 200/2k at k=4/64; stage 2 fills the denser cells and extends through 200k.
@@ -39,6 +40,24 @@ int gi_calibration_stats(GiContext *, GiCalibrationStats *);
 void gi_clear_calibration_cache(void); // does not invalidate existing contexts
 GiContext *gi_context_auto(void);
 GiContext *gi_context_auto_mode(int mode); // 0 FP32, 1 compensated, 2 integer
+// Explicit stream policy: no automatic synthetic calibration. Context lifetime
+// covers all indexes; index hints separately describe each index's remaining use.
+// Zero context hint means unknown lifetime; positive hints include the next query.
+GiContext *gi_context_stream(int64_t expected_queries);
+GiContext *gi_context_stream_mode(int mode, int64_t expected_queries);
+int gi_set_stream_expected_queries(GiContext *, int64_t remaining_queries);
+// Planning prior only, NOT a timeout. Default 0.25 s. Actual device startup is
+// measured and charged to the exploration ledger; a first probe may exceed prior.
+int gi_set_stream_startup_estimate(GiContext *, double seconds);
+typedef struct GiStreamStats {
+    uint64_t queries, serial_queries, parallel_queries, gpu_queries, exploration_queries;
+    uint64_t indexes_created, gpu_initializations, allocation_resets;
+    int64_t remaining_queries; // -1 unknown, 0 exhausted advisory hint
+    double baseline_work_seconds, exploration_seconds, gpu_initialization_seconds, startup_estimate_seconds;
+    uint64_t timing_cells;
+    int gpu_available; // -1 uninitialized, 0 unavailable, 1 available
+} GiStreamStats;
+int gi_stream_stats(GiContext *, GiStreamStats *);
 const char *gi_selector_version(void);
 // times[(backend*4 + size)*4 + density], NaN when not measured. Automatic only.
 // Cache BOTH tables, precision mode, selector version, device/toolkit and CPU

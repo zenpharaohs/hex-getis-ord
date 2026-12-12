@@ -1,3 +1,7 @@
+> The ordinary automatic API retains staged calibration. The new explicit
+> [stream selector](STREAM_SELECTOR.md) learns from actual work and does not run
+> synthetic probes. V3 measurements below are historical; the current version is v4.
+
 # Staged radius-selector calibration
 
 Selector `radius-selector-v3-staged-process-cache` changes the analytic radius

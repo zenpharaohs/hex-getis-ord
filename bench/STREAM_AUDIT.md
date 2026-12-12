@@ -1,3 +1,7 @@
+> Current policy update: [stream-aware selector v4](STREAM_SELECTOR.md) adds
+> `stream_unknown` and `stream_known`, plus parallel CPU fallback for small work.
+> The original six-policy laptop results below are retained as the v3 baseline.
+
 # Stream lifetime benchmark
 
 This is a synthetic audit of the existing radius selector and forced backends.
