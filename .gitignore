@@ -1,4 +1,5 @@
 /build/
+/.cuda-build-tools/
 # New sweep outputs (large NPZ/site files); commit curated results deliberately.
 /bench/results/*_scale_*/
 __pycache__/
