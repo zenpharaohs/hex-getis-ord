@@ -73,6 +73,38 @@ Build plus seven radii: uniform 1M 68.0 s (1 thread), 4.74 s (18), 0.55 s
 smallest at small neighborhoods and 100k sites, where per-pass dispatch cost is a
 larger share. The parallel host is the fast path wherever no GPU is available.
 
+### Small sizes and backend crossovers
+
+`smalln_*.csv`: 1,000-100,000 sites, five trials, same three backends; all pass
+the FP64 check. Fastest backend by median scoring time:
+
+| Sites | Uniform | Clustered |
+| --- | --- | --- |
+| 1,000 | 18 threads (0.08-0.16 ms vs Metal 0.37-0.79) | 18 threads |
+| 3,000 | 18 threads | 18 threads |
+| 10,000 | 18 threads, Metal within 10% at large radii | split: Metal at r 0.04-0.055, else 18 threads |
+| 30,000 | Metal (1.2-3.6x) | Metal (1.4-2.9x) |
+| 100,000 | Metal (3.7-7.3x) | Metal (3.4-5.7x) |
+
+One thread never wins at 1,000 sites or more; it wins only tiny problems such
+as the 49-area Columbus example. Metal has a floor of about 0.33-0.45 ms per
+query, plus about 0.4-0.6 ms on the first query after a build.
+
+A per-backend model T = L + n(a + b sqrt(k)), with n sites and k mean neighbors,
+fits all cases with median relative error 15-20%. Work grows with the query
+circle's boundary, sqrt(k), because interior nodes are accepted whole:
+
+| Backend | L | a (per site) | b (per site per sqrt neighbor) |
+| --- | ---: | ---: | ---: |
+| Metal | 0.44 ms | 11.5 ns | 0.51 ns |
+| Host, 18 threads | 0.08 ms | 26.6 ns | 3.83 ns |
+| Host, 1 thread | ~0 | 204 ns | 51.0 ns |
+
+Predicted 18-thread/Metal crossover: n of about 14,000 at k = 10, 7,500 at
+k = 100, 3,000 at k = 1,000. Predicted 1-thread/18-thread crossover: n of a few
+hundred. These are M5 Max values; a selector should measure L, a and b per
+backend on each machine with a short startup probe and cache them by device.
+
 ## Recorded results, 8 December 2026
 
 `results/2026-12-08/` holds the original run on the MacBook Pro M5 Max (40-core GPU,
