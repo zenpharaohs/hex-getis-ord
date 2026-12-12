@@ -1,0 +1,54 @@
+# Large-n radius benchmark (Metal vs packed host)
+
+`run_scale.sh` builds `libgistar` from this checkout with `metal/build_native.sh`
+and runs `scale_sweep.py`: for each size (default 100,000 and 1,000,000 sites) and
+layout (uniform, clustered in the unit square), it builds the index once and scores
+seven radii 0.025-0.12, three trials, eight insertion chunks. Timing excludes
+validation and disk writes. Reference checks follow the timings: full PySAL
+`G_Local` (binary, star, no permutations) where a memory budget allows, or
+`--sample-fp64 256` for a direct FP64 check of sampled sites against every
+observation. `--host-check` runs the same packed traversal on one CPU thread.
+`--sum-mode` selects the accumulation: 1 compensated FP32 (default), 0 plain
+FP32, 2 exact integer. Plain FP32 fails the 1e-4 z check at large neighborhoods
+(max |dz| 3.7e-3 at clustered 1M); see `results/2026-12-08/metal_sum_modes_summary.csv`.
+
+```bash
+python -m pip install numpy scipy esda libpysal   # esda/libpysal only for full PySAL checks
+bash bench/run_scale.sh --sample-fp64 256          # Metal
+bash bench/run_scale.sh --sample-fp64 256 --host-check
+```
+
+Outputs go to `bench/results/<mode>_scale_<timestamp>/`: `timings.csv` (medians,
+build phases, FP64 pair checks, passes, traversal and correction seconds),
+`trials.csv`, `scaling.csv` and `validation.csv`.
+
+## Recorded results, 8 December 2026
+
+`results/2026-12-08/` holds the original run on the MacBook Pro M5 Max (40-core GPU,
+128 GB): Metal `metal_scale_20261208_185936_733615` (3 trials) and host
+`host_scale_20261208_185753_466791` (1 trial), both plain FP32 sums, the
+summation-mode comparison `metal_sum_modes_summary.csv` (compensated max |dz|
+5.1e-8, integer 2.5e-9, for 10-18% more scoring time), plus `serial_vs_pysal_timings.csv`
+(serial FP64 Python prototype vs PySAL, up to 12,000 sites). That run used the
+pre-split Codex kernel copy, before this repository consumed the Hexcore radius
+API (`617732e`); the C ABI (`metal/gistar.h`) is unchanged. Rerun with
+`run_scale.sh` to measure the current pinned Hexcore.
+
+Median scoring seconds, all sites, one radius (plain FP32 sums):
+
+| Case | Mean neighbors | Metal | Host, 1 thread | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| uniform 100k, r 0.025 | 193 | 0.00180 | 0.0697 | 39x |
+| uniform 100k, r 0.12 | 4,072 | 0.00372 | 0.271 | 73x |
+| uniform 1M, r 0.025 | 1,923 | 0.0246 | 2.12 | 86x |
+| uniform 1M, r 0.12 | 40,736 | 0.0869 | 9.34 | 108x |
+| clustered 1M, r 0.025 | 10,024 | 0.0671 | 3.97 | 59x |
+| clustered 1M, r 0.12 | 124,230 | 0.141 | 7.94 | 56x |
+
+Index build (native CPU, same code for both): 0.115 s uniform 1M, 0.057 s
+clustered 1M. Build plus all seven radii, uniform 1M: Metal 0.50 s, host 39.6 s.
+
+The host column is the packed FP32 traversal on one thread, not a parallel CPU
+or FP64 baseline. Small problems behave the other way: on the 49-area Columbus
+example (11 Dec 2026) the host query takes 4.6 us and Metal 0.22 ms, almost all
+command-buffer submission latency.
