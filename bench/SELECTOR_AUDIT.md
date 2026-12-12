@@ -117,6 +117,77 @@ one A100, 16 CPUs and 16 GiB, creates a unique synthetic output directory and
 leaves existing runs untouched. Source, submodule and exit-status records are
 saved. Optional CLI overrides permit a separately labelled million-site sweep.
 
+## A100 findings and next calibration target
+
+Clinwulf job 86238 completed 12 December 2026 (exit 0, 2m28s including build,
+tests and audit). All 11 native tests and 30 audit cases passed. Maximum sampled
+FP64 z error was 9.371e-10. Hardware: A100-SXM4-80GB; the 256-logical-CPU node
+was correctly restricted to 16 affinity CPUs and a 16-CPU Slurm allocation.
+The operator supplied these synthetic summaries; the original full report remains
+on Clinwulf at
+`/vast/projects/gwerneburg-irb2026-00388/analysis/gi-selector-audit-20261212-081222-Q40kpK/audit/audit.json`.
+The benchmark checkout was `029237a`; absolute costs were extracted using the
+read-only inspector at `e61c111` without rerunning or changing that checkout.
+
+### Absolute small-case costs
+
+Context creation was 0.190 ms serial CPU, 0.066 ms parallel CPU, 354.730 ms GPU,
+and 6812.468 ms automatic (including calibration). Per-index setup was roughly
+0.85-1.33 ms in the three cases below. Do not confuse these with warmed query
+latency or with the much larger calibration/context cost.
+
+| Corridor case | Best CPU warmed median, us | GPU warmed median, us | Auto reuse excess over best forced six-query sequence, ms |
+| --- | ---: | ---: | ---: |
+| n=49, r=0.12 | 35.90 | 86.01 | 0.36611 |
+| n=200, r=0.025 | 89.52 | 107.23 | 0.40739 |
+| n=200, r=0.12 | 115.33 | 114.15 | 0.07507 |
+
+These include five warmed queries after the first query. The first two GPU
+choices are slower even after setup; repeating the unchanged query path cannot
+amortize a negative per-query saving. The third is close to crossover and has
+overlapping observed timing ranges. A batch interface could change launch costs
+for many small examples, but that requires its own measurement. The percentages
+alone overstated the practical importance of these sub-millisecond penalties.
+
+For larger cases, the selector chose GPU throughout n >= 2000. Reusable-sequence
+penalty reached about 20-21% at n=2000/100000 and about 6% at n=20000. These are
+measured sequence costs excluding context calibration; they are not a promise
+that the automatic API minimizes complete application runtime.
+
+### Conservative policy to evaluate next (not yet implemented)
+
+Prefer CPU for tiny workloads unless measured batching/reuse shows a material
+GPU benefit. Evaluate lifetime costs rather than site count alone. Let q_C/q_G
+be predicted complete per-query CPU/GPU costs (including dispatch/transfers),
+S_C/S_G their still-unpaid setup costs, and M the expected remaining queries.
+The ordinary comparison is S_G + M*q_G < S_C + M*q_C. A conservative threefold
+setup margin can instead require
+
+`q_C > q_G` and `M*(q_C-q_G) >= 3*max(0, S_G-S_C)`,
+
+with predicted savings also larger than timing/model uncertainty. This is a
+policy heuristic, not a statistical safety guarantee. It avoids sending work to
+GPU merely because its total runtime exceeds some setup multiple, even when CPU
+is faster. Already-paid GPU context/index costs must not be charged again.
+Calibration cost is a separate investment whose expected savings must justify it.
+Jobs sharing resident contexts/indexes and independently rebuilt small examples
+have different setup amortization and must be accounted for separately.
+
+The current v2 calibration, with GPU present, performs 480 query calls including
+warmups: 144 serial, 144 parallel, 192 GPU. It also builds six CPU and eight GPU
+indexes and generates/sorts eight 262144-pair distance samples. These are static
+operation counts from the implementation, not a measured time breakdown.
+CPU-only contexts perform fewer operations. Calibration includes capped-density
+probe cells that coincide at small n, so some query work is redundant.
+
+Next priorities are to profile sampling/sorting, CPU/GPU builds, and each backend's
+query probes separately; reuse validated per-machine/mode/CPU-budget profiles;
+and evaluate a cheap bootstrap followed by refinement only where expected work
+can repay the extra calibration. A budgeted calibration should account for query
+reuse and uncertainty near crossovers, and should skip duplicate capped probes.
+It should not spend 5-7 seconds proving that a tiny job belongs on CPU. No changes
+to the deployed v2 decision rule or calibration schedule are made by this report.
+
 ## Aggregation, radii and metric extensions
 
 Hexcore already aggregates sufficient payloads over tree nodes wholly inside a
