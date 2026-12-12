@@ -22,6 +22,35 @@ Outputs go to `bench/results/<mode>_scale_<timestamp>/`: `timings.csv` (medians,
 build phases, FP64 pair checks, passes, traversal and correction seconds),
 `trials.csv`, `scaling.csv` and `validation.csv`.
 
+## Baseline, 11 December 2026 (compensated sums, current pinned Hexcore)
+
+`results/2026-12-11/`: hex-getis-ord `11feace`, Hexcore `0bd8b65`, MacBook Pro
+M5 Max (18 CPU / 40 GPU cores, 128 GB), macOS 27.2.1, Apple clang 21.0.0.
+`--sum-mode 1`, three trials each, eight insertion chunks, 256-site direct FP64
+check. Both backends pass at every case: exact counts, max |dz| 5.1e-8, and
+identical error summaries site for site (same packed arithmetic).
+
+Median scoring seconds, all sites, one radius:
+
+| Case | Mean neighbors | Metal | Host, 1 thread | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| uniform 100k, r 0.025 | 193 | 0.00226 | 0.116 | 51x |
+| uniform 100k, r 0.12 | 4,072 | 0.00458 | 0.470 | 103x |
+| clustered 100k, r 0.12 | 13,129 | 0.00908 | 0.426 | 47x |
+| uniform 1M, r 0.025 | 1,923 | 0.0379 | 3.59 | 95x |
+| uniform 1M, r 0.12 | 40,736 | 0.0999 | 16.1 | 161x |
+| clustered 1M, r 0.025 | 10,024 | 0.0843 | 8.55 | 101x |
+| clustered 1M, r 0.12 | 124,230 | 0.166 | 15.7 | 95x |
+
+Build plus all seven radii: uniform 1M, Metal 0.55 s vs host 68.0 s (124x);
+clustered 1M, 1.06 s vs 102.8 s (97x). Index build is the same CPU code for both
+(0.098 s uniform 1M, 0.051 s clustered 1M).
+
+Compensated summation costs Metal about 15% over plain FP32 but costs the
+single-thread host about 70% (uniform 1M, r 0.12: 16.1 s vs 9.34 s on 8 Dec),
+so the gap widens. This host column is the fair baseline for a parallel CPU
+backend: same packed geometry, same compensated sums, one thread.
+
 ## Recorded results, 8 December 2026
 
 `results/2026-12-08/` holds the original run on the MacBook Pro M5 Max (40-core GPU,
