@@ -37,6 +37,7 @@ import hx_ingest as hx  # noqa: E402
 # Parameters (metres, degrees). Recorded in the output for reproducibility.
 P = dict(
     gb_box=[-100000, 0, 700000, 1250000],   # National Grid box holding Great Britain
+    coverage_cell=2000.0, coverage_share=0.9,  # Roman roads kept only where OS Open Roads has data
     duplicate_tol=25.0,                      # whole-path duplicates in Itiner-e
     roman_spacing=200.0,                     # analysis sites along Roman roads
     fine_spacing=25.0,                       # linework samples for junction detection
@@ -87,7 +88,20 @@ def modern(data: Path, tick: Timer):
                 major_class_names=np.array(cls.names))
 
 
-def roman(data: Path, tick: Timer):
+def coverage(node_xy):
+    """Cells of size coverage_cell holding OS road nodes, dilated by one cell.
+    The box around Britain also contains northern France and the sea; this
+    keeps only Roman roads where the modern dataset exists."""
+    c = P["coverage_cell"]
+    cells = np.unique(np.floor(node_xy/c).astype(np.int64), axis=0)
+    covered = set()
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            covered.update(map(tuple, (cells + [dx, dy]).tolist()))
+    return covered
+
+
+def roman(data: Path, covered, tick: Timer):
     shp = hx.read_shp(data/"itinere_roads.shp")
     if shp.srid != 3395:
         raise RuntimeError(f"Expected Itiner-e in EPSG:3395, found {shp.srid}")
@@ -101,8 +115,16 @@ def roman(data: Path, tick: Timer):
     x0, y0, x1, y1 = P["gb_box"]
     inside = [bool(((q[:, 0] >= x0) & (q[:, 0] <= x1) & (q[:, 1] >= y0) & (q[:, 1] <= y1)).all())
               for q in (shp.path(p) for p in range(len(shp)))]
-    roads = shp.subset(np.array(inside))
-    tick("projected to National Grid, clipped to Britain")
+    boxed = shp.subset(np.array(inside))
+    c = P["coverage_cell"]
+    share = np.array([np.mean([cell in covered for cell in map(tuple, np.floor(boxed.path(p)/c).astype(np.int64).tolist())])
+                      for p in range(len(boxed))])
+    roads = boxed.subset(share >= P["coverage_share"])
+    dropped = boxed.subset(share < P["coverage_share"])
+    names = sorted({name[int(f)] for f in dropped.feature})
+    print(f"    outside OS coverage: {len(dropped)} roads ({', '.join(str(n) for n in names[:6])}"
+          f"{', ...' if len(names) > 6 else ''})")
+    tick("projected to National Grid, clipped to OS coverage")
     dup = hx.dedupe(roads, P["duplicate_tol"])
     unique = roads.subset(dup == np.arange(len(roads)))
     tick("whole-path duplicates removed")
@@ -114,7 +136,7 @@ def roman(data: Path, tick: Timer):
     shape = hx.path_shape(roads)
     tick("analysis sites and local straightness")
     feature_cert = certainty.codes[unique.feature[sites.path]]
-    return dict(roads=roads, dup=dup, unique=unique, certainty=certainty, kind=kind, name=name,
+    return dict(dropped=len(dropped), roads=roads, dup=dup, unique=unique, certainty=certainty, kind=kind, name=name,
                 shape=shape, sites=sites, departure=departure, sinuosity=sinuosity,
                 site_certainty=feature_cert, junctions=junctions)
 
@@ -133,7 +155,7 @@ def main():
     print("Modern network (OS Open Roads)")
     m = modern(args.data, tick)
     print("Roman network (Itiner-e)")
-    r = roman(args.data, tick)
+    r = roman(args.data, coverage(m["node_xy"]), tick)
 
     print("Writing")
     hx.write_points(gpkg, "modern_nodes", 27700, m["node_xy"], degree=m["node_degree"],
@@ -162,7 +184,7 @@ def main():
     tick("sites.npz")
     summary = dict(parameters=P, seconds=tick.log,
                    counts=dict(modern_nodes=int(len(m["node_degree"])), modern_major_samples=int(len(m["major_xy"])),
-                               roman_roads=int(len(roads)), roman_duplicates=int((r["dup"] != np.arange(len(roads))).sum()),
+                               roman_roads=int(len(roads)), roman_roads_outside_coverage=int(r["dropped"]), roman_duplicates=int((r["dup"] != np.arange(len(roads))).sum()),
                                roman_km=round(float(r["shape"]["arc"].sum())/1e3, 1),
                                roman_samples=int(len(s)), roman_junctions=int(len(j["xy"]))))
     (args.out/"prepare.json").write_text(json.dumps(summary, indent=2) + "\n")
