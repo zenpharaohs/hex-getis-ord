@@ -579,12 +579,12 @@ double refinement_cost(const Shared& s) {
 }
 }
 
-int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiScoreStats* stats) {
-    if (!index) {
-        record("Missing Gi* index");
-        return 0;
-    }
-    try {
+namespace {
+// Backend selection plus one radius query. Returns per-site counts and the sums
+// of the index payload: centered values (value - population mean) in FP32 and
+// compensated modes, original integers in integer mode. Throws on failure.
+void query_sums(GiIndex* index, double radius, int* counts, double* z, GiScoreStats* stats) {
+    {
         Shared& s = *index->shared;
         HxRadiusIndex* use = index->host;
         int backend;
@@ -664,9 +664,19 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
         index->last = backend;
         if (stats) *stats = {profile.pair_checks, profile.resumed_rows, profile.passes,
                              profile.traversal_seconds, profile.correction_seconds};
-        const auto& p = index->population;
         if(s.automatic && index->expected_queries>1) --index->expected_queries;
+    }
+}
+}
 
+int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiScoreStats* stats) {
+    if (!index) {
+        record("Missing Gi* index");
+        return 0;
+    }
+    try {
+        query_sums(index, radius, counts, z, stats);
+        const auto& p = index->population;
         for (std::size_t i=0; i<p.size; ++i) {
             const double sum = index->integer ? z[i] - counts[i]*p.mean : z[i];
             z[i] = hex_getis_ord::z_score(p, counts[i], sum);
@@ -681,3 +691,93 @@ int gi_score_profile(GiIndex* index, double radius, int* counts, double* z, GiSc
 int gi_score(GiIndex* index, double radius, int* counts, double* z) {
     return gi_score_profile(index, radius, counts, z, nullptr);
 }
+
+// ---------------------------------------------------------------------------
+// Neighborhood sums: the layer beneath Gi*, for variants of local statistics.
+// Each payload channel is served by its own index through the same selection,
+// build and query path as Gi*; one call returns counts and every channel's sums.
+struct GiNeighborhood {
+    std::vector<std::unique_ptr<GiIndex>> channel;
+    std::vector<int> scratch;
+    int n = 0;
+};
+
+GiNeighborhood* gi_neighborhood_build(GiContext* ctx, const double* xy, const double* payload,
+                                      int n, int channels, double spacing, int workers,
+                                      int mode, double* phases) {
+    try {
+        if (!ctx || !xy || !payload || n < 2 || channels < 1 || channels > GI_MAX_CHANNELS)
+            throw std::invalid_argument("Invalid neighborhood build arguments");
+        auto h = std::make_unique<GiNeighborhood>();
+        h->n = n;
+        double total[4] = {0, 0, 0, 0}, part[4];
+        for (int c=0; c<channels; ++c) {
+            GiIndex* g = gi_build_sum(ctx, xy, payload + static_cast<size_t>(c)*n, n, spacing,
+                                      workers, mode, phases ? part : nullptr);
+            if (!g) return nullptr;  // gi_build_sum recorded the error
+            h->channel.emplace_back(g);
+            if (phases) for (int i=0; i<4; ++i) total[i] += part[i];
+        }
+        if (phases) std::copy(total, total + 4, phases);
+        if (channels > 1) h->scratch.resize(n);
+        return h.release();
+    } catch (const std::exception& e) {
+        record(e.what());
+        return nullptr;
+    }
+}
+
+int gi_neighborhood_query(GiNeighborhood* h, double radius, int* counts, double* sums,
+                          GiScoreStats* stats) {
+    try {
+        if (!h || !counts || !sums) throw std::invalid_argument("Missing neighborhood query arguments");
+        const int n = h->n;
+        GiScoreStats total{}, one{};
+        for (size_t c=0; c<h->channel.size(); ++c) {
+            GiIndex* g = h->channel[c].get();
+            int* cc = c == 0 ? counts : h->scratch.data();
+            double* sc = sums + c*static_cast<size_t>(n);
+            query_sums(g, radius, cc, sc, stats ? &one : nullptr);
+            if (c > 0 && !std::equal(cc, cc + n, counts))
+                throw std::runtime_error("Neighborhood channels returned different counts");
+            if (!g->integer) {
+                const double mean = g->population.mean;
+                for (int i=0; i<n; ++i) sc[i] += counts[i]*mean;  // centered -> raw sums
+            }
+            if (stats) {
+                total.pair_checks += one.pair_checks; total.resumed_rows += one.resumed_rows;
+                total.passes += one.passes; total.traversal_seconds += one.traversal_seconds;
+                total.correction_seconds += one.correction_seconds;
+            }
+        }
+        if (stats) *stats = total;
+        return 1;
+    } catch (const std::exception& e) {
+        record(e.what());
+        return 0;
+    }
+}
+
+int gi_neighborhood_channels(GiNeighborhood* h) { return h ? int(h->channel.size()) : 0; }
+
+int gi_neighborhood_moments(GiNeighborhood* h, int channel, double* mean, double* sd) {
+    if (!h || channel < 0 || channel >= int(h->channel.size()) || !mean || !sd) {
+        record("Invalid neighborhood moment arguments");
+        return 0;
+    }
+    const auto& p = h->channel[channel]->population;
+    *mean = p.mean; *sd = p.sd;
+    return 1;
+}
+
+int gi_neighborhood_set_expected_queries(GiNeighborhood* h, int64_t queries) {
+    if (!h) { record("Missing neighborhood"); return 0; }
+    for (auto& g : h->channel) if (!gi_set_expected_queries(g.get(), queries)) return 0;
+    return 1;
+}
+
+int gi_neighborhood_last_backend(GiNeighborhood* h) {
+    return h && !h->channel.empty() ? h->channel[0]->last : -1;
+}
+
+void gi_neighborhood_free(GiNeighborhood* h) { delete h; }

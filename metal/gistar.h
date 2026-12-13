@@ -94,6 +94,35 @@ typedef struct GiScoreStats {
 int gi_score_profile(GiIndex *,double radius,int *counts,double *z,GiScoreStats *);
 int gi_score(GiIndex *,double radius,int *counts,double *z);
 void gi_free(GiIndex *);
+
+// Neighborhood sums: the layer beneath Gi*, for building variants of local
+// statistics (Gi*, local Moran, local Geary, neighborhood rates, ...).
+// For every site i and radius r, a query returns
+//   counts[i]          = #{ j : |x_j - x_i| <= r }      (closed ball; i itself and
+//                        coincident observations included, as for Gi*)
+//   sums[c*n + i]      = sum over those j of payload[c*n + j]
+// for each payload channel c (channel-major layout). Neighborhood membership is
+// exact (FP64 cutoff checks) and identical across channels and backends.
+// Precision follows `mode` as for gi_build_sum: 0 FP32, 1 compensated FP32,
+// 2 exact nonnegative integers (each channel's total must fit int32). FP32
+// modes sum centered values internally and return raw sums; centre large
+// common offsets yourself before forming differences such as local Geary.
+// Contexts of every kind work: explicit, automatic (mode must match) and
+// stream. Each channel is currently a separate index and traversal, so a
+// query costs about `channels` Gi* queries; the ABI does not depend on that.
+enum { GI_MAX_CHANNELS = 64 };
+typedef struct GiNeighborhood GiNeighborhood;
+GiNeighborhood *gi_neighborhood_build(GiContext *, const double *xy, const double *payload,
+                                      int n, int channels, double cell_spacing,
+                                      int workers, int mode, double *phases);
+int gi_neighborhood_query(GiNeighborhood *, double radius, int *counts, double *sums,
+                          GiScoreStats *);
+int gi_neighborhood_channels(GiNeighborhood *);
+// Population mean and standard deviation (divisor n) of one channel.
+int gi_neighborhood_moments(GiNeighborhood *, int channel, double *mean, double *sd);
+int gi_neighborhood_set_expected_queries(GiNeighborhood *, int64_t queries);
+int gi_neighborhood_last_backend(GiNeighborhood *);
+void gi_neighborhood_free(GiNeighborhood *);
 #ifdef __cplusplus
 }
 #endif

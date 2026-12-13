@@ -4,6 +4,11 @@ See the [technical note](TECHNICAL_NOTE.md) for the method, implementation
 agreement, measured timings and [public hotspot maps](examples/columbus/README.md).
 The example includes commands for the pending MacBook Metal comparison.
 
+To build variants of the statistic (local Moran, local Geary, pooled
+neighborhood rates, ...), use the [neighborhood-sum ABI](NEIGHBORHOOD.md): exact
+fixed-radius counts and per-channel neighborhood sums on every backend, with a
+Python binding in `python/gistar.py`.
+
 The optional CUDA null profiler exposes `gi_csr_null_last_profile(ctx, seconds4)`:
 classic generation, count generation, classic scoring, and count scoring, in
 CUDA-event seconds. Call after a successful `gi_csr_null_simulate` with non-null
