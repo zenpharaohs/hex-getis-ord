@@ -1,6 +1,6 @@
 // Neighborhood-sum ABI: brute-force agreement of counts and channel sums in all
-// three precision modes, Gi* reproduced from the sums, a rate channel pair, and
-// argument errors. Runs on explicit host, explicit GPU (--gpu) and automatic
+// three precision modes, Gi* reproduced from the sums, a rate channel pair,
+// point queries (sites as points, random points) and argument errors. Runs on explicit host, explicit GPU (--gpu) and automatic
 // contexts.
 #include "gistar.h"
 #include <cassert>
@@ -11,7 +11,8 @@
 #include <string_view>
 #include <vector>
 
-static void check(GiContext* ctx, int mode, bool clustered, std::mt19937_64& rng) {
+static void check(GiContext* ctx, int mode, bool clustered, std::mt19937_64& rng,
+                  bool explicit_context) {
     const int n = 4000, channels = 3;
     std::uniform_real_distribution<double> u(0, 1);
     std::normal_distribution<double> g(0, .03);
@@ -58,6 +59,48 @@ static void check(GiContext* ctx, int mode, bool clustered, std::mt19937_64& rng
             }
         }
     }
+    // Point queries: sites as points reproduce the site query; random points
+    // (inside and around the sites) match brute force.
+    {
+        const double radius = .04;
+        std::vector<int> c0(n), cp(n);
+        std::vector<double> s0(channels*static_cast<size_t>(n)), sp(s0.size());
+        assert(gi_neighborhood_query(h, radius, c0.data(), s0.data(), nullptr));
+        GiScoreStats st{};
+        assert(gi_neighborhood_query_points(h, radius, xy.data(), n, cp.data(), sp.data(), &st));
+        assert(c0 == cp && st.passes >= 1);
+        for (size_t k=0; k<s0.size(); ++k) {
+            const double err = std::fabs(s0[k]-sp[k])/std::fmax(1., std::fabs(s0[k]));
+            if (mode == 2 || explicit_context) assert(err == 0);
+            else assert(err < (mode == 1 ? 1e-10 : 1e-4));
+        }
+        const int m = 1500;
+        std::vector<double> q(2*m);
+        for (double& v : q) v = 1.4*u(rng) - .2;
+        std::vector<int> cq(m);
+        std::vector<double> sq(channels*static_cast<size_t>(m));
+        assert(gi_neighborhood_query_points(h, radius, q.data(), m, cq.data(), sq.data(), nullptr));
+        for (int i=0; i<m; ++i) {
+            int k = 0; double s[channels] = {0, 0, 0};
+            for (int j=0; j<n; ++j) {
+                const double dx = q[2*i]-xy[2*j], dy = q[2*i+1]-xy[2*j+1];
+                if (dx*dx + dy*dy <= radius*radius) {
+                    ++k;
+                    for (int c=0; c<channels; ++c) s[c] += payload[c*n+j];
+                }
+            }
+            assert(cq[i] == k);
+            for (int c=0; c<channels; ++c) {
+                const double err = std::fabs(sq[c*m+i] - s[c]), scale = std::fmax(1., std::fabs(s[c]));
+                if (mode == 2) assert(err == 0);
+                else worst = std::fmax(worst, err/scale);
+            }
+        }
+        assert(gi_neighborhood_query_points(h, radius, nullptr, 0, nullptr, nullptr, nullptr));
+        double far[2] = {1e12, 0};
+        assert(!gi_neighborhood_query_points(h, radius, far, 1, cq.data(), sq.data(), nullptr));
+        assert(!gi_neighborhood_query_points(h, -1., q.data(), 1, cq.data(), sq.data(), nullptr));
+    }
     // Plain FP32 loses low-order bits; compensated must be near double precision.
     assert(mode != 1 || worst < 1e-10);
     assert(mode != 0 || worst < 1e-4);
@@ -92,13 +135,13 @@ int main(int argc, char** argv) {
     for (GiContext* ctx : contexts) {
         if (!ctx) continue;
         std::printf("%s context\n", ctx == host ? "host" : "GPU");
-        for (int mode : {0, 1, 2}) for (bool clustered : {false, true}) check(ctx, mode, clustered, rng);
+        for (int mode : {0, 1, 2}) for (bool clustered : {false, true}) check(ctx, mode, clustered, rng, true);
     }
     for (int mode : {1, 2}) {
         GiContext* aut = gi_context_auto_mode(mode);
         assert(aut);
         std::printf("automatic context\n");
-        for (bool clustered : {false, true}) check(aut, mode, clustered, rng);
+        for (bool clustered : {false, true}) check(aut, mode, clustered, rng, false);
         gi_close_context(aut);
     }
     for (GiContext* ctx : contexts) if (ctx) gi_close_context(ctx);

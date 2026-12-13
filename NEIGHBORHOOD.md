@@ -50,6 +50,19 @@ lines of NumPy on the returned sums. `tests/test_neighborhood_python.py` checks
 them against brute-force O(n^2) computations, and `tests/check_neighborhood.cpp`
 checks the native ABI in all modes and context kinds (`--gpu` adds Metal/CUDA).
 
+## Queries at other points
+
+`gi_neighborhood_query_points` (Python: `Neighborhood.query_points`) returns the
+same counts and raw channel sums around arbitrary points instead of around the
+sites. Index each layer once, then ask about it from anywhere: modern road
+sums around Roman junctions, or resistance counts around sewer outfalls,
+without merging the layers into one site set. Nothing is excluded, so a point
+on a site counts that site, and querying at the sites reproduces
+`gi_neighborhood_query`. It uses Hexcore's `hx_radius_query_points`. In
+automatic contexts point queries currently use the host index, or a resident
+GPU index for batches of 20,000 points or more; they are not yet part of the
+selector's timing model.
+
 ## Cost
 
 Each channel is currently a separate index and traversal, so a C-channel query

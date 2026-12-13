@@ -117,6 +117,13 @@ GiNeighborhood *gi_neighborhood_build(GiContext *, const double *xy, const doubl
                                       int workers, int mode, double *phases);
 int gi_neighborhood_query(GiNeighborhood *, double radius, int *counts, double *sums,
                           GiScoreStats *);
+// The same counts and raw channel sums at m arbitrary points qxy (interleaved,
+// same units as the sites) instead of at the sites: sums[c*m + i] for query i.
+// Nothing is excluded; a point on a site counts that site. Points need not lie
+// among the sites but must lie within the index extent (1e8 cells of the sites'
+// centroid). Each channel's index is queried with hx_radius_query_points.
+int gi_neighborhood_query_points(GiNeighborhood *, double radius, const double *qxy,
+                                 int m, int *counts, double *sums, GiScoreStats *);
 int gi_neighborhood_channels(GiNeighborhood *);
 // Population mean and standard deviation (divisor n) of one channel.
 int gi_neighborhood_moments(GiNeighborhood *, int channel, double *mean, double *sd);

@@ -50,6 +50,7 @@ def load(library: str | os.PathLike | None = None) -> ct.CDLL:
         "gi_set_threads": ([vp, c_int], c_int),
         "gi_neighborhood_build": ([vp, f64, f64, c_int, c_int, c_dbl, c_int, c_int, vp], vp),
         "gi_neighborhood_query": ([vp, c_dbl, i32, f64, ct.POINTER(ScoreStats)], c_int),
+        "gi_neighborhood_query_points": ([vp, c_dbl, f64, c_int, i32, f64, ct.POINTER(ScoreStats)], c_int),
         "gi_neighborhood_channels": ([vp], c_int),
         "gi_neighborhood_moments": ([vp, c_int, ct.POINTER(c_dbl), ct.POINTER(c_dbl)], c_int),
         "gi_neighborhood_set_expected_queries": ([vp, c_i64], c_int),
@@ -125,6 +126,23 @@ class Neighborhood:
         sums = np.empty((self.channels, self.n), np.float64)
         st = ScoreStats()
         _check(_lib.gi_neighborhood_query(self.handle, float(radius), counts, sums.ravel(), ct.byref(st)))
+        return (counts, sums, st) if stats else (counts, sums)
+
+    def query_points(self, points, radius, stats=False):
+        """Counts and raw channel sums of the sites within `radius` of each point.
+
+        points: (m, 2) array of locations in the sites' units; they need not be
+        sites. Returns counts (m,) int32 and sums (channels, m).
+        """
+        q = np.ascontiguousarray(points, np.float64).reshape(-1, 2)
+        m = q.shape[0]
+        counts = np.empty(m, np.int32)
+        sums = np.empty((self.channels, m), np.float64)
+        st = ScoreStats()
+        if m == 0:
+            return (counts, sums, st) if stats else (counts, sums)
+        _check(_lib.gi_neighborhood_query_points(self.handle, float(radius), q.ravel(), m,
+                                                 counts, sums.ravel(), ct.byref(st)))
         return (counts, sums, st) if stats else (counts, sums)
 
     def moments(self, channel=0):

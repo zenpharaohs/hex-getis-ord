@@ -63,3 +63,25 @@ def test_integer_rates_are_exact(data):
     assert np.array_equal(s[0], W @ resistant) and np.array_equal(s[1], W @ tested)
     assert np.array_equal(rate, (W @ resistant)/(W @ tested))
     ctx.close()
+
+
+@pytest.mark.parametrize("kind", ["host", "auto"])
+def test_point_queries(data, kind):
+    import gistar
+    xy, _, resistant, tested = data
+    ctx = gistar.Context(kind, mode=2)
+    h = gistar.Neighborhood(ctx, xy, np.vstack([resistant, tested]))
+    r = .06
+    rng = np.random.default_rng(7)
+    q = rng.random((800, 2))*1.4 - .2
+    W = ((q[:, None, :] - xy[None, :, :])**2).sum(-1) <= r*r
+    k, s = h.query_points(q, r)
+    assert np.array_equal(k, W.sum(1))
+    assert np.array_equal(s[0], W @ resistant) and np.array_equal(s[1], W @ tested)
+    k0, s0 = h.query(r)
+    k1, s1 = h.query_points(xy, r)
+    assert np.array_equal(k0, k1) and np.array_equal(s0, s1)
+    k2, s2 = h.query_points(np.empty((0, 2)), r)
+    assert k2.shape == (0,) and s2.shape == (2, 0)
+    h.close()
+    ctx.close()

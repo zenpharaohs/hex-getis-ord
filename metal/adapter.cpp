@@ -758,6 +758,69 @@ int gi_neighborhood_query(GiNeighborhood* h, double radius, int* counts, double*
     }
 }
 
+namespace {
+// Point queries go to an index the Gi* selector already owns. Automatic
+// contexts reuse a resident GPU index for large batches and otherwise build
+// (once) and use the host index. This is a deliberately simple provisional rule:
+// point queries are not yet fed to the stream timing model.
+constexpr int kPointGpuMin = 20000;
+HxRadiusIndex* point_index(GiIndex* index, int m, int* backend) {
+    Shared& s = *index->shared;
+    if (!s.automatic) {
+        *backend = s.host ? (s.threads == 1 ? GI_BACKEND_ONE : GI_BACKEND_ALL) : GI_BACKEND_GPU;
+        return index->host;
+    }
+    if (index->gpu && m >= kPointGpuMin) { *backend = GI_BACKEND_GPU; return index->gpu; }
+    if (!index->host) {
+        index->host = hx_radius_build(s.host, index->xy.data(), index->payload.data(),
+            int(index->population.size), index->spacing, index->workers,
+            static_cast<HxRadiusPrecision>(index->mode), nullptr);
+        if (!index->host) throw std::runtime_error(hx_radius_error());
+    }
+    *backend = m > 256 && hx_host_threads(0) > 1 ? GI_BACKEND_ALL : GI_BACKEND_ONE;
+    if (!hx_radius_set_index_threads(index->host, *backend == GI_BACKEND_ONE ? 1 : 0))
+        throw std::runtime_error(hx_radius_error());
+    return index->host;
+}
+}
+
+int gi_neighborhood_query_points(GiNeighborhood* h, double radius, const double* qxy, int m,
+                                 int* counts, double* sums, GiScoreStats* stats) {
+    try {
+        if (!h || m < 0 || (m > 0 && (!qxy || !counts || !sums)))
+            throw std::invalid_argument("Missing neighborhood point-query arguments");
+        if (!(radius >= 0) || !std::isfinite(radius)) throw std::invalid_argument("Invalid radius");
+        GiScoreStats total{};
+        if (m == 0) { if (stats) *stats = total; return 1; }
+        std::vector<int> scratch(h->channel.size() > 1 ? m : 0);
+        for (size_t c=0; c<h->channel.size(); ++c) {
+            GiIndex* g = h->channel[c].get();
+            int* cc = c == 0 ? counts : scratch.data();
+            double* sc = sums + c*static_cast<size_t>(m);
+            int backend = -1;
+            HxRadiusIndex* use = point_index(g, m, &backend);
+            HxRadiusStats profile{};
+            if (!hx_radius_query_points(use, radius, qxy, m, cc, sc, stats ? &profile : nullptr))
+                throw std::runtime_error(hx_radius_error());
+            g->last = backend;
+            if (c > 0 && !std::equal(cc, cc + m, counts))
+                throw std::runtime_error("Neighborhood channels returned different counts");
+            if (!g->integer) {
+                const double mean = g->population.mean;
+                for (int i=0; i<m; ++i) sc[i] += counts[i]*mean;  // centered -> raw sums
+            }
+            total.pair_checks += profile.pair_checks; total.resumed_rows += profile.resumed_rows;
+            total.passes += profile.passes; total.traversal_seconds += profile.traversal_seconds;
+            total.correction_seconds += profile.correction_seconds;
+        }
+        if (stats) *stats = total;
+        return 1;
+    } catch (const std::exception& e) {
+        record(e.what());
+        return 0;
+    }
+}
+
 int gi_neighborhood_channels(GiNeighborhood* h) { return h ? int(h->channel.size()) : 0; }
 
 int gi_neighborhood_moments(GiNeighborhood* h, int channel, double* mean, double* sd) {
