@@ -35,6 +35,13 @@ are ruler-straight, carry no aligned modern road and lie outside every
 question-1 hot region are flagged as the least supported stretches of the
 reconstruction (descriptive).
 
+Question 2 also asks the density version: the number of modern nodes within r
+of each Roman junction, against Roman road sites more than `control_gap` from
+any junction (junctions lie on roads, and roads attract settlement, so the
+fair comparison is with ordinary stretches of Roman road). The statistic is
+the mean of log(1 + count) over the junctions; its null distribution comes
+from `draws` random sets of control sites of the same size.
+
 Question 2's modern map is tested with Benjamini-Hochberg and
 Benjamini-Yekutieli on normal-approximation p-values; with 3.3 million
 autocorrelated sites these counts are descriptive. Its inference is the
@@ -63,13 +70,14 @@ import hx_ingest as hx  # noqa: E402
 
 P = dict(
     alpha=0.05,
-    near=100.0, max_angle=20.0,                                   # question 1 value
+    near=200.0, max_angle=20.0,                                   # question 1 value (see README: positional offsets)
     shifts=[(d*math.cos(a + (i % 2)*math.pi/10), d*math.sin(a + (i % 2)*math.pi/10))
             for i, d in enumerate(range(3000, 8000, 500))
             for a in np.arange(10)*math.pi/5],                    # question 1 null: 100 rigid shifts
     roman_radii=[1000, 2000, 5000, 10000],
     modern_radii=[500, 1000, 2000, 5000],
     ruler_m=1.0,                                                   # question 3 value
+    control_gap=2000.0, draws=10000,                               # question 2 density test
 )
 
 
@@ -242,13 +250,39 @@ def straightness(ctx, S, survival_cols, summary):
     return cols
 
 
+def density(ctx, S, summary):
+    J, R = S["roman_junction_xy"], S["roman_xy"]
+    near = gistar.Neighborhood(ctx, J, np.ones(len(J)))
+    k_near, _ = near.query_points(R, P["control_gap"])
+    control = R[k_near == 0]
+    modern = gistar.Neighborhood(ctx, S["modern_node_xy"], np.ones(len(S["modern_node_xy"])))
+    rng = np.random.default_rng(20261213)
+    cols = {}
+    print(f"  {len(J)} junctions against {len(control)} Roman road sites more than "
+          f"{P['control_gap']/1000:.0f} km from any junction", flush=True)
+    for r in P["modern_radii"]:
+        key = f"{r//1000}km" if r >= 1000 else f"{r}m"
+        kj, _ = modern.query_points(J, r)
+        kc, _ = modern.query_points(control, r)
+        lj, lc = np.log1p(kj), np.log1p(kc)
+        draws = np.array([lc[rng.integers(0, len(lc), len(lj))].mean() for _ in range(P["draws"])])
+        p = (1 + np.sum(draws >= lj.mean()))/(1 + P["draws"])
+        ratio = float(np.exp(lj.mean() - lc.mean()))
+        cols[f"modern_nodes_{key}"] = kj.astype(np.int64)
+        summary[f"q2_density_{key}"] = dict(median_junction=float(np.median(kj)), median_control=float(np.median(kc)),
+                                            geometric_ratio=ratio, p_upper=float(p))
+        print(f"  density r={key:>5s}: median modern nodes at junctions {np.median(kj):8.0f}, on other Roman road "
+              f"{np.median(kc):8.0f}; geometric ratio {ratio:5.2f}; p = {p:.4f}", flush=True)
+    return cols
+
+
 def gravity(ctx, S, summary):
     xy, deg = S["modern_node_xy"], S["modern_node_degree"].astype(np.float64)
     node_cols = {}
     nb = ladder(ctx, xy, deg, P["modern_radii"], P["alpha"], "q2", node_cols, summary)
     mean, sd = nb.moments(0)
     J = S["roman_junction_xy"]
-    jcols = dict(branches=S["roman_junction_branches"].astype(np.int64))
+    jcols = {}
     for r in P["modern_radii"]:
         key = f"{r//1000}km" if r >= 1000 else f"{r}m"
         k, s = nb.query_points(J, r)
@@ -267,12 +301,12 @@ def gravity(ctx, S, summary):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=HERE/"out")
-    ap.add_argument("--questions", default="1,2,3")
+    ap.add_argument("--questions", default="1,2,3", help="1, 2 (degree and density), 2d (density only), 3")
     ap.add_argument("--context", default="auto", choices=["auto", "host", "gpu"])
     ap.add_argument("--gistar", default=None, help="libgistar (default: $GISTAR_LIBRARY)")
     ap.add_argument("--ingest", default=None, help="libhexcore_ingest (default: $HX_INGEST_LIBRARY)")
     args = ap.parse_args()
-    questions = {int(q) for q in args.questions.split(",")}
+    questions = set(args.questions.split(","))
     gistar.load(args.gistar)
     hx.load(args.ingest)
     S = dict(np.load(args.out/"sites.npz"))
@@ -281,20 +315,26 @@ def main():
     summary = dict(parameters={k: v for k, v in P.items() if k != "shifts"},
                    shifts_m=[[round(a, 1), round(b, 1)] for a, b in P["shifts"]])
     q1 = None
-    if 1 in questions:
+    if "1" in questions:
         print("Question 1: survival of Roman roads")
         q1 = survival(ctx, S, summary)
         hx.write_points(gpkg, "q1_survival", 27700, S["roman_xy"], road=S["roman_road"], **q1)
-    if 3 in questions:
+    if "3" in questions:
         print("Question 3: ruler-straight stretches")
         q3 = straightness(ctx, S, q1, summary)
         hx.write_points(gpkg, "q3_straightness", 27700, S["roman_xy"], road=S["roman_road"], **q3)
-    if 2 in questions:
-        print("Question 2: modern connectivity and Roman junctions")
-        nodes, junctions = gravity(ctx, S, summary)
-        hx.write_points(gpkg, "q2_modern_degree_gi", 27700, S["modern_node_xy"],
-                        degree=S["modern_node_degree"].astype(np.int64), **nodes)
-        hx.write_points(gpkg, "q2_roman_junctions", 27700, S["roman_junction_xy"], **junctions)
+    if "2" in questions or "2d" in questions:
+        print("Question 2: modern density at Roman junctions")
+        dens = density(ctx, S, summary)
+        junctions = dict(branches=S["roman_junction_branches"].astype(np.int64), **dens)
+        if "2" in questions:
+            print("Question 2: modern connectivity (degree) and Roman junctions")
+            nodes, gi = gravity(ctx, S, summary)
+            junctions.update(gi)
+            hx.write_points(gpkg, "q2_modern_degree_gi", 27700, S["modern_node_xy"],
+                            degree=S["modern_node_degree"].astype(np.int64), **nodes)
+        layer = "q2_roman_junctions" if "2" in questions else "q2_junction_density"
+        hx.write_points(gpkg, layer, 27700, S["roman_junction_xy"], **junctions)
     old = json.loads((args.out/"analysis.json").read_text()) if (args.out/"analysis.json").exists() else {}
     old.update(summary)
     (args.out/"analysis.json").write_text(json.dumps(old, indent=2) + "\n")
